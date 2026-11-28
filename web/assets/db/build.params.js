@@ -39,9 +39,13 @@ const BP_ARM4=[['','生命值','Health'],['_Cover','掩体外生命值','Health 
    为什么必须这样：系数表按官方模型出表，它的第 1 维是**兵种基础值档**（progression）、难度 6 档、
    人数倍率单独一块；BuildTool 那套「红/紫/金 × 6 难度 + 三武器系数」是**另一套轴**，硬把它的常量
    贴到我们的表上 = 编语义（数据换了页面还照着旧坐标读数）。表缺文件 ⇒ 整块不出结果，不拿 0 顶替。 */
-const BP_ESC_N=11;                        // 恶化 T0..T10（无表时的退化档数；有表按表长）
 let ENEMY_COEFFS=null;                    // 官方系数表（web/assets/db/enemy_coeffs.json，缺文件 ⇒ null，面板不出结果）
 function enemyCoeffs(){return ENEMY_COEFFS;}
+function enemyEscalationTiers(){
+  const tiers=ENEMY_COEFFS?.escalation?.tiers;
+  return [{tier:0,zh:'关闭',en:'Off',hp:1,armor:1},
+    ...(Array.isArray(tiers)?tiers.filter(t=>Number.isInteger(t.tier)&&t.tier>0):[])];
+}
 async function loadEnemyCoeffs(){
   /* 不传 cache（同 build.app.js 的 geardb）：`no-store` 会连 304 一起扔掉，
      每次进配装页都重下这 91 KB。新鲜度由托管侧的响应头负责 —— nginx 对
@@ -117,8 +121,7 @@ function enemyTarget(){
   const ar=coeffAt(c.pve.armor,i);
   const th=playersMult('health',e.players,role);
   const ta=playersMult('armor',e.players,role);
-  const tiers=c.escalation&&c.escalation.tiers;
-  const tier=Array.isArray(tiers)?tiers[e.escalation]:null;
+  const tier=enemyEscalationTiers().find(t=>t.tier===Number(e.escalation));
   /* ⚠️ 变量名不许叫 esc（会遮蔽 base.js 的全局转义助手 esc()）：这里用 escT */
   const escT=tier?{hp:Number(tier.hp),armor:Number(tier.armor)}:null;
   const escv=(escT&&isFinite(escT.hp)&&isFinite(escT.armor))?escT:null;
@@ -127,7 +130,7 @@ function enemyTarget(){
      15 发击杀」一字不差，而官方 `enemy_coeffs.json` 的 T3 是 hp/armor ×2.5）。用户在「几发打死」上做的
      决策全部按 T0 算 ⇒ 这是假数字，不是"少个功能"。`.esc` 仍然带出去，供面板如实标注倍率。 */
   const mult=(v,e)=>(v==null||!isFinite(v))?null:(e==null?v:v*e);
-  if(hp==null&&ar==null)return null;
+  if(!escv||(hp==null&&ar==null))return null;
   return {hp:mult(mult(hp,th),escv&&escv.hp),armor:mult(mult(ar,ta),escv&&escv.armor),esc:escv};
 }
 /* 打死目标需要几发（用结果里的单发值现算；除数为 0 / 缺失 ⇒ null） */
@@ -228,13 +231,10 @@ function renderParams(){
   }
   if(et)et.innerHTML=chips('players',enemyAxis('players',['1 人','2 人','3 人','4 人']),bp.enemy.players);
   if(ee){
-    const tiers=(ENEMY_COEFFS&&ENEMY_COEFFS.escalation&&ENEMY_COEFFS.escalation.tiers)||[];
-    const n=tiers.length||BP_ESC_N;
-    ee.innerHTML=chips('escalation',Array.from({length:n},(_,i)=>{
-      const t=tiers[i];
-      /* 兜底标签也必须是**人话**：`T0…T10` 是系数表内部的档位代号，不许直接印到界面上（UI 硬规则①）。 */
-      return {v:i,label:(t&&(L(t.zh,t.en)||t.zh))||L('恶化 '+i,'Escalation '+i)};
-    }),bp.enemy.escalation);
+    const tiers=enemyEscalationTiers();
+    const selected=Number(bp.enemy.escalation);
+    bp.enemy.escalation=tiers.some(t=>t.tier===selected)?selected:0;
+    ee.innerHTML=chips('escalation',tiers.map(t=>({v:t.tier,label:L(t.zh,t.en)})),bp.enemy.escalation);
   }
 }
 /* 参数面板上的「本页参数」徽标行：只写名称，不解释过程（UI 硬规则①） */
