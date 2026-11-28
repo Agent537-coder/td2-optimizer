@@ -55,3 +55,26 @@ test('restored builds resolve stable IDs and drop incompatible attachments', asy
   assert.equal(attachment,null);
   assert.equal(discarded,1);
 });
+
+
+test('Turmoil does not turn a damage transfer into single-target damage', async () => {
+  const context=await fixture();
+  const result=runInContext(`
+    const w=DB.weapons.find(w=>!w.exotic&&!weaponFixedTalent(w)&&w.type==='突击步枪');
+    const g=GEAR.find(g=>g.mitem==='player_gear_kneepads_l_01_named');
+    state.wslots[0]=DB.weapons.indexOf(w);
+    state.wactive=0;
+    state.slots[5]=g.raw;
+    autoFillGear(5);
+    const gear=state.slots.map((_,i)=>gearOf(i));
+    JSON.stringify([false,true].map(pvp=>{
+      state.bp.pvp=pvp;
+      const damage=(band)=>{
+        state.bp.tiers.bewildered=band;
+        return evalBuild(w,gear,{}).BulletDamage;
+      };
+      return {off:damage('off'),transfer:damage('on')};
+    }));
+  `,context);
+  for(const row of JSON.parse(result))assert.equal(row.transfer,row.off);
+});

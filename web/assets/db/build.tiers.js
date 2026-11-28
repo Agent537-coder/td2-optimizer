@@ -101,15 +101,6 @@ const TAL_TIER_FAMILIES=[
      {id:'off',zh:'不计入',en:'Not counted',dist:['',''],use:[]},
      {id:'on',zh:'空仓换弹后（按层数）',en:'After empty reload (per stack)',dist:['',''],use:['damage_increase','RPM_increase'],perStack:true},
    ]},
-  {id:'bewildered',family:'talent_kneepads_turmoil_bewildered',
-   /* 迷惑（动荡护膝）：官方 `percent_damage_to_transfer = 50%`，把对一名敌人的武器伤害转 50% 给附近另一名。
-      转移几个目标官方没给 ⇒ 目标数输入（1..3），默认 1。 */
-   paramKey:'talent_kneepads_bewildered_percent_damage_to_transfer',
-   stackLabel:['转移目标','Targets'],stackMax:3,stackDefault:1,
-   bands:[
-     {id:'off',zh:'不计入',en:'Not counted',dist:['',''],use:[]},
-     {id:'on',zh:'转移给附近敌人（按目标数）',en:'Transfer to nearby (per target)',dist:['',''],use:['value'],perStack:true},
-   ]},
   {id:'versatile',family:'warlock_talent_weapon_swap_to_different_weapon_grants_damage',
    /* 多才多艺 / 完美多变（武器天赋）：换枪后 10 秒内按枪型与距离给武器伤害。
       官方 P1/P3/P5 = 近 / 远 / 中三档的伤害，P2/P4/P6/P7 = 各自的距离门槛。
@@ -280,7 +271,6 @@ function talTierAttrName(fam,suf){
   /* 疯狂（轻机枪）：空仓换弹后每 N 发 1 层，每层 +3% 武器伤害 / +3% 射速（官方 P0/P1）。
      层数由 `perStack` 乘上去，字段用「武器伤害」平铺区，不是总武器伤害乘区。 */
   /* 迷惑（动荡护膝）：把对一名敌人的武器伤害转 50% 给附近另一名 ⇒ 按「转移目标数」合计进总武器伤害乘区。 */
-  if(fam.id==='bewildered'&&suf==='value')return 'TotalWeaponDamage';
   /* 多才多艺 / 完美多变：换枪后按「枪型 × 距离」给**武器伤害**（平铺区，不是总武器伤害乘区）。 */
   if(fam.id==='versatile'&&suf.indexOf('range_damage_increase')>=0)return 'AllWeaponDamage';
   /* 无人能挡的力量 / 完美版：击杀后按层数增加**总武器伤害**（官方文案「增加 {0}% 的总武器伤害」）。 */
