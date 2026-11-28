@@ -339,7 +339,7 @@ function combatParent(key){
    只进技能与状态统计栏，**改了不会动枪械数字** ⇒ 面板文案必须把它们与「已计入武器伤害」分开说，
    否则用户会以为「穿了套装但面板还是基础值」。 */
 const FIREARM_FIELDS=[
-  'AllWeaponDamage','TotalWeaponDamage','AmplifyDamage','AmplifyDamage_NotForHeadhunter',
+  'AllWeaponDamage','WeaponDamage_Talent','TotalWeaponDamage','AmplifyDamage','AmplifyDamage_NotForHeadhunter',
   'AmplifyDamage_Headshot','CriticalHitChance','CriticalHitDamage','HeadshotDamage',
   'HeadhunterCap','HeadhunterCarry','RateOfFire','MagazineSize','ReloadSpeed',
   'WeaponHandling','Stability','Accuracy','SwapSpeed','ArmorDamage','HealthDamage','NextShotsDamage'
