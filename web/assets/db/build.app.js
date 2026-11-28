@@ -343,15 +343,11 @@ function recalc(){
   const gathered=collectGearBonus();                      // 品牌/装备组：官方几件套定值（按件数）
   let r;
   try{r=evalBuild(w,gear,{});}catch(e){$('#r_warn').innerHTML=`<div class="wnote">${esc(L('计算异常','Calc error'))}: ${esc(e&&e.message||e)}</div>`;return;}
-  /* 原来这行是「ACR · ACR / — / —」：当前武器名先印一遍，三槽清单里又把它原样带出来（同物两印）。
-     清单只列**另外两把**空/非空的槽位，当前这把不再重复。 */
-  const wNames=state.wslots.map((x,i)=>i===state.wactive?null:(x==null?'—':nmTxt(arr(DB.weapons)[x]||{})))
-    .filter(v=>v!=null).join(' / ');
   const gcount=state.slots.filter(s=>s!=null).length;
   const exN=state.slots.filter((raw,i)=>{const it=gearOf(i);return it&&it.kind==='exotic';}).length;
   const modN=state.gmods.filter(x=>x!=null).length;
   const tierN=gathered.rows.filter(x=>x.on).length;
-  $('#r_build').innerHTML=`<b>${esc(nmTxt(w))}</b>${wNames?' · '+esc(wNames):''} · ${gcount}/6 ${esc(L('装备','gear'))} · ${exN} ${esc(L('奇特','exotic'))} · ${modN} ${esc(L('插件','mods'))} · ${tierN} ${esc(L('加成档','tiers'))}
+  $('#r_build').innerHTML=`${esc(L('计算武器','Calculated with'))} <b>${esc(nmTxt(w))}</b> · ${gcount}/6 ${esc(L('装备','gear'))} · ${exN} ${esc(L('奇特','exotic'))} · ${modN} ${esc(L('插件','mods'))} · ${tierN} ${esc(L('加成档','tiers'))}
     <span class="bpb">${bpRowHtml(r)}</span>`;
   $('#v_dps').textContent=fmt0(r.DPS); $('#v_dpm').textContent=fmt0(r.DPM); $('#v_sdps').textContent=fmt0(r.SDPS);
   /* 「接下来几发」类增伤（A8「亡者手牌」等）：引擎只**记录** `NextShotsDamage`，命中公式不消费它
@@ -585,9 +581,11 @@ function renderAll(){
 }
 /* ── 事件（单一委托） ── */
 document.addEventListener('click',e=>{
-  const el=e.target.closest('[data-act]');if(!el)return;
-  captureFocus();                             // 任何一次点击之前先把焦点锚点记下来（含只走局部渲染的 case）
+  const hit=e.target.closest('[data-act],#wstrip .wcard.filled');if(!hit)return;
+  const el=hit.matches('.wcard.filled')?hit.querySelector('.wc-name'):hit;
   const act=el.dataset.act,i=el.dataset.i!=null?+el.dataset.i:null;
+  if(act==='wactivate'&&state.wactive===i)return;
+  captureFocus();                             // 任何一次点击之前先把焦点锚点记下来（含只走局部渲染的 case）
   switch(act){
     /* 武器槽：**空着 = 选枪；已经有枪 = 也是选枪**（要换别的枪就直接重开列表，用户第 4 轮：
        「武器选择了，再点不应该是再选择武器吗」）。原来已选时只切「当前武器」—— 那是给「面板上的数值

@@ -47,6 +47,19 @@ body[data-hub-page=build] .build-share-sheet #ggrid{grid-template-columns:repeat
 .build-account-dialog>section>button{justify-self:start}
 .build-record-preview{display:grid;gap:12px;padding:8px 0}
 
+@media(max-width:760px){
+ .build-account-dialog{
+  --account-gutter:max(8px,env(safe-area-inset-left),env(safe-area-inset-right));
+  width:calc(100% - 2 * var(--account-gutter));max-width:560px;padding:12px
+ }
+}
+@container(max-width:399px){
+ .build-account-dialog :is(.ah-loadout-gear,.ah-loadout-skills){grid-template-columns:minmax(0,1fr)}
+ .build-account-dialog .ah-loadout-gear .ah-loadout-name{font-size:14px}
+ .build-account-dialog .ah-loadout-gear .ah-loadout-attr{font-size:13px}
+}
+.build-share-sheet .wc-calc{display:none}
+
 /* ── 导出前选「用哪把武器计算」（build.share.js `buildSharePickWeapon`）──────────────────
    形态与 `.build-account-dialog` 同一套（panel / line / accent token），不自造第二套弹窗外观。 */
 .build-weapon-pick{width:min(480px,calc(100% - 32px));box-sizing:border-box;border:1px solid var(--line);border-radius:12px;padding:20px;background:var(--panel);color:var(--fg);font-family:var(--ff-body,'Noto Sans SC',sans-serif)}

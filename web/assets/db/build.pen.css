@@ -88,17 +88,8 @@ body[data-hub-page=build] .wcard.filled .wc-effects .prototype-augment.empty .pr
 body[data-hub-page=build] .wcard.filled .wc-effects .prototype-augment.empty .axchoice{color:inherit}
 body[data-hub-page=build] .wcard.filled .wc-mod{padding:0;border:0;gap:2px 6px;margin:0;align-self:stretch;align-content:start}
 body[data-hub-page=build] .wcard.filled .wmod-row{background:transparent;border:0;border-radius:4px;min-height:44px;padding:4px 6px}
-/* 武器槽位徽章：官方原生书签图形，贴卡片左上角，点它切换当前计算武器。
-   颜色随主题切换官方 light/dark 两张（不在 CSS 里染死色）。
-   内部 14x28 图默认居中会开 3px 左气，flex-start 后图片左上与按钮左上对齐（用户
-   20261030：角标应贴点击域左上角）；wide/narrow 同口径 `top:0` 直接贴 card 上边缘（原 narrow
-   `top:8px` 下推与 card 顶不齐 ⇒ 移除 narrow 覆盖）；`min-width:0!important` 压过三层 44px
-   触控红线（`hub.layout.css` `!important`、`mobile.css`、`hub.experience.css`）把窄屏按钮宽度压回 20px（用户
-   20261030：narrow 44 触控区盖住名字 ⇒ 宽度换名字位，高度保留 44 触控），badge 占的 22px 由
-   narrow `.wc-titleline padding-left:22px` 同 wide 避开。*/
-body[data-hub-page=build] .wcard.filled .wc-titleline{display:block;min-width:0}
-body[data-hub-page=build] .wcard.filled .wc-slotlbl{position:absolute;left:0;top:0;z-index:2;display:flex;align-items:flex-start;justify-content:flex-start;width:20px;min-width:0!important;height:28px;padding:0;border:0;background:transparent;cursor:pointer}
-body[data-hub-page=build] .wcard.filled .wc-slotlbl:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:0 0 4px 0}
+/* 武器槽位徽章只标识槽位，计算入口位于武器名称旁。 */
+body[data-hub-page=build] .wcard.filled .wc-slotlbl{position:absolute;left:0;top:0;z-index:2;pointer-events:none}
 body[data-hub-page=build] .wcard.filled .wc-tools{width:28px}
 body[data-hub-page=build] .wcard.filled .wc-tools .wc-remove{width:28px;min-width:28px;height:28px;min-height:28px}
 body[data-hub-page=build] .wc-slot-badge{display:block;width:14px;height:28px;object-fit:contain}
@@ -109,9 +100,8 @@ html[data-theme=dark] body[data-hub-page=build] .wc-slot-badge.dark{display:bloc
    卡片不再按同排最高那张拉伸（副武器短名不再留空）。抬头、名称和卸下按钮保持原位。 */
 @media(min-width:761px){
  body[data-hub-page=build] #wstrip{align-items:stretch}
- body[data-hub-page=build] #wstrip .wcard.filled .wc-body{grid-template-columns:84px minmax(0,1fr) 28px;grid-template-rows:28px 1fr auto auto;min-height:0;height:auto;gap:6px 8px;padding:0 10px 10px;align-items:start}
+ body[data-hub-page=build] #wstrip .wcard.filled .wc-body{grid-template-columns:84px minmax(0,1fr) 28px;grid-template-rows:auto 1fr auto auto;min-height:0;height:auto;gap:6px 8px;padding:0 10px 10px;align-items:start}
  body[data-hub-page=build] .wcard.filled .wc-mid,body[data-hub-page=build] .wcard.filled .wc-affix{align-self:center}
- body[data-hub-page=build] .wcard.filled .wc-titleline{grid-area:1/1/2/3;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;height:28px;padding-left:22px;min-height:0}
  body[data-hub-page=build] .wcard.filled .wc-tools{grid-area:1/3;align-self:start;justify-self:end;height:28px}
  body[data-hub-page=build] .wcard.filled .wc-mid{grid-area:2/1;width:84px;height:56px}
  body[data-hub-page=build] .wcard.filled .wc-mid img.ic{height:52px!important;max-height:52px!important;width:auto!important}
@@ -530,7 +520,6 @@ body[data-hub-page=build] #ggrid .build-gear-card .build-gear-attr.core+.build-g
  body[data-hub-page=build] #wstrip .wcard.filled .wc-body{grid-template-columns:90px minmax(0,1fr) 88px}
  body[data-hub-page=build] .wcard.filled .wc-mid{grid-area:2/1/3/2;width:auto!important;height:auto!important;align-self:center;padding:6px!important}
  body[data-hub-page=build] .wcard.filled .wc-mid img.ic{width:100%!important;height:auto!important;max-width:100%;max-height:none}
- body[data-hub-page=build] .wcard.filled .wc-titleline{grid-area:1/1/2/3;padding-left:22px}
  /* 卸下按钮（右上角 ×）与左上角 badge 同构：absolute 脱 grid ⇒ 点击域上沿对齐 card 顶（用户
     20261030：原本 narrow tools top=8 因 wc-body padding-top:8 ⇒ 与 card 顶不齐）；`right:4px` 与右
     边缘留 4px gap（不紧贴）；`min-width:0!important` 压过 `hub.layout.css` 44px 触控红线把按钮宽度
@@ -556,38 +545,29 @@ body[data-hub-page=build] #ggrid .build-gear-card .build-gear-attr.core+.build-g
  body[data-hub-page=build] #wstrip .wcard.filled .wmod-row{padding:6px 6px 6px 4px}
 }
 
-/* ── 武器类型图标上名字行 + 名字行上下留白 5px（20261030 用户两轮需求）──
-   `build.view.js:179` 原本把 `w.type_icon`（`ui/wt_*.png` 8 个枪型 + 专长，437 把枪 100% 带值）渲成
-   `.wc-mid` 里 13% 透出的水印，且 `pen.css:69` 已把它 `display:none`（水印实际早已不显示）。
-   本段与 `build.view.js:179` 配套：把那颗 `.wc-ti` 从水印位改挂到名字行之前（浅色主题反色由
-   `layout.css:33` + `mono` 名单接管，`pen.css:69` 的全局 `display:none` 靠本段同特异性后写位盖回，
-   所以 `display:block` 必须显式写出来，只改定位/尺寸不够）。
-   名字行原本 `flex-direction:column`（抬头 / 天赋行两拍），这里整行转成横排 `align-items:center`
-   ⇒ 图标与文字上下对齐；`gap:4px` 只加在角标按钮 / 图标 / 名字三者之间（天赋行不在这个容器里，
-   它在 `.wc-effects` 下）。图标一律定宽定高（八个 `wt_*` 都是 128×128 正方形）：flex 项里 `width:auto`
-   + 定高不会拿 intrinsic ratio，实测 rectW=0。尺寸口径：用户第 3 轮要求把图标放大到原来的 2 倍
-   （wide 14⇒28 / narrow 13⇒26），仍靠 `align-items:center` 与名字中心对齐 ⇒ 图标 28 高于名字行内容
-   高 17.5，会把 `.wc-titleline` 从内容盒顶高（行轨 `auto` 接手），名字的上下 5px 留白口径不变。
-   窄屏 `pen.css:508` 的 `padding-left:22px`（避左上角标）与本段上下 5px 留白一起在末尾的 narrow
-   块里重写，靠后写位活下来。 */
-body[data-hub-page=build] .wcard.filled .wc-titleline{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:4px;min-height:0;padding:5px 4px}
+body[data-hub-page=build] .wcard.filled .wc-titleline{grid-area:1/1/2/3;display:flex;flex-flow:row wrap;align-items:center;gap:0 8px;min-width:0;min-height:0;padding:2px 0 2px 24px}
 body[data-hub-page=build] .wcard.filled .wc-titleline .wc-ti{display:block;position:static;width:28px;height:28px;flex:0 0 auto;opacity:1;filter:none;pointer-events:none;object-fit:contain}
 /* 浅色主题：源图是白线条 ⇒ 必须反色成黑。`layout.css:254` 那条 `.wc-ti` 族规则 (0,4,3) 给的是
    `brightness(0)`（白线 → 全黑块，水印口径），名字前缀不能要 ⇒ 本段 (0,5,1) 直接接管 `filter`，
    light 档再补 `invert(1)`，与 `build.css:65 img.mono` / `layout.css:33` 同口径。 */
 [data-theme=light] body[data-hub-page=build] .wcard.filled .wc-titleline .wc-ti{filter:invert(1)}
-/* 名字吃满剩余宽度（右侧给绝对定位的 × 留 32px）：flex:0 1 auto 会让名字只有内容宽，
-   而 overflow-wrap:anywhere 再把「CTAR-21」折成「CTAR-」/「21」（导出图实测，2026-11-03 修）。 */
-body[data-hub-page=build] .wcard.filled .wc-titleline .wc-name{flex:1 1 auto;min-width:0;padding:0 32px 0 0}
-.wc-active-label{font:500 11px/1.4 var(--ff-body);color:var(--mut);white-space:nowrap}
+body[data-hub-page=build] .wcard.filled .wc-titleline .wc-name{
+ display:flex;align-items:center;gap:4px;flex:1 1 112px;min-width:44px;min-height:44px;padding:0;
+ border:0;background:transparent;font-family:var(--ff-body);text-align:left;cursor:var(--cur-hover)
+}
+body[data-hub-page=build] .wcard.filled .wc-name>span{min-width:0}
+body[data-hub-page=build] .wc-calc{
+ position:relative;z-index:1;flex:none;min-width:84px;min-height:44px;padding:0 10px;box-sizing:border-box;border:1px solid var(--line);
+ border-radius:6px;background:var(--accent-soft);color:var(--fg);font:600 13px/1.35 var(--ff-body);white-space:nowrap;cursor:var(--cur-hover);touch-action:manipulation
+}
+body[data-hub-page=build] .wc-calc[aria-current=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);cursor:default}
+body[data-hub-page=build] .wcard.filled :is(.wc-calc,.wc-name):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(hover:hover){
+ body[data-hub-page=build] .wcard.filled .wc-name:hover>span{text-decoration:underline}
+ body[data-hub-page=build] .wc-calc:not([aria-current=true]):hover{border-color:var(--accent)}
+}
 @media(max-width:760px){
- /* 名字行上下留白压到 5px（用户 20261030：武器名称的上下 padding 太大）：名字自身 `padding` 早已是
-    0，真正撑高的是 `layout.css:34` 的 `min-height:44px`（本块后写位盖掉）与 `layout.css:36` 那族的
-    触控口径 ⇒ 行轨 44px 里名字只占 17.5px，居中后上方 12.7 / 下方 5.3px。`min-height:0` + 上下
-    padding 5px 接手（wide 档原本 28px = 名字 19 + 上下 4.5，口径基本延续），行轨从固定 44px 变成
-    内容轨 27.5px。左上角标 `.wc-slotlbl` 是 absolute 脱流元素（`pen.css:99`，44px 高但
-    `background/border:0`）⇒ 行高缩下不影响它的触控热区与视觉。 */
- body[data-hub-page=build] .wcard.filled .wc-titleline{min-height:0;padding:5px 4px 5px 22px}
+ body[data-hub-page=build] .wcard.filled .wc-titleline{grid-area:1/1/2/4;padding-right:32px}
  body[data-hub-page=build] .wcard.filled .wc-titleline .wc-ti{width:26px;height:26px}
 }
 
@@ -605,8 +585,3 @@ body[data-hub-cardgrad=on] #ggrid .build-gear-card .gc-hd>.gc-wm-badge{width:36p
    有徽标的卡在卡头右侧留出 34px（30 + 4 间距）；没有品牌图的卡不占位。 */
 body[data-hub-page=build] #ggrid .build-gear-card .gc-hd:has(>.gc-wm-badge)>.gc-lbl{padding-right:34px}
 body[data-hub-cardgrad=on] #ggrid .build-gear-card .gc-hd:has(>.gc-wm-badge)>.gc-lbl{padding-right:40px}
-
-/* 武器名+类型图标右移避开左上角标（用户 20261102：靠太近）：v408 把行 padding 重写为 `5px 4px` 时把
-   原 `padding-left:22px` 避让口径（`pen.css:117`/`:510`）一并压掉了，图标实际左探进角标 6px。
-   角标视觉宽 20px ⇒ 24px 留 4px 缝；本条同特异性后写位，三档视口（wide/narrow≤760/中间）统一生效。 */
-body[data-hub-page=build] .wcard.filled .wc-titleline{padding-left:24px}

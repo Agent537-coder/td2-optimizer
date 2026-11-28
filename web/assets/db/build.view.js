@@ -176,17 +176,23 @@ function renderWeapons(){  $('#wstrip').innerHTML=W_SLOTS.map((sn,i)=>{
         <div class="wc-hd"><span class="wc-slotlbl">${esc(L(sn[0],sn[1]))}</span></div>
         <div class="wc-mid" aria-hidden="true">${iconImg(i===2?'ui/wt_pistol.png':'ui/wt_ar.png','wc-placeholder')}</div>
         <div class="wc-stats"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>${esc(L('选择武器','Choose weapon'))}</div></div>`;
-    const rrv=rarOfWeapon(w);
+    const name=nmTxt(w),slot=L(sn[0],sn[1]);
+    const replaceLabel=L('更换武器','Replace weapon')+' · '+name+' · '+slot;
+    const calcLabel=on?L('计算中','In use'):L('计算这把','Calculate');
     /* 武器类型图标（`ui/wt_*.png`，437 把枪 100% 带 `type_icon`）：原本只作 `.wc-mid` 里的
        13% 水印（且 `pen.css:69` 早已 `display:none`），现搬到名字前当前缀（用户 20261030）；
        同一个 `.wc-ti` 元素、两套定位口径都在 pen.css 末尾。`monoIcB` 查 `_meta.mono_icons`（八个 wt_*
        全部在册，白线条源图），不挂 `.mono` 的话 `layout.css:254` 的泛化族规则会在浅色主题把它们刷成纯黑。 */
     const wti=w.type_icon?`<img loading="lazy" decoding="async" class="wc-ti${monoIcB(w.type_icon)}" src="${imgUrl(w.type_icon)}" alt="" aria-hidden="true" onerror="this.remove()">`:'';
-    return `<div class="wcard filled${on?' on':''}${state.bp.prototype&&!w.exotic?' r-proto':w.exotic?' r-exotic':w.named?' r-named':' r-brand'}" data-rarity="${w.exotic?'exotic':w.named?'named':'brand'}" data-act="wsl" data-i="${i}" tabindex="0" role="button" aria-pressed="${on?'true':'false'}" aria-label="${esc(nmTxt(w))} · ${esc(L(sn[0],sn[1]))}">
+    return `<div class="wcard filled${on?' on':''}${state.bp.prototype&&!w.exotic?' r-proto':w.exotic?' r-exotic':w.named?' r-named':' r-brand'}" data-rarity="${w.exotic?'exotic':w.named?'named':'brand'}" data-i="${i}">
       <div class="topbar"></div>
       <div class="wc-body"><div class="wc-mid">${iconImg(w.icon).replace('class="ic"','class="ic" style="width:auto;height:auto;max-width:100%;max-height:100%;border:none;background:none"')}</div>
       <div class="wc-col">
-      <div class="wc-titleline"><button type="button" class="wc-slotlbl" data-act="wactivate" data-i="${i}" aria-pressed="${on}" aria-label="${esc(on?L('计算中','Active'):L('用于计算','Use for calculation'))}" title="${esc((on?L('计算中','Active'):L('用于计算','Use for calculation'))+' · '+L(sn[0],sn[1]))}">${slotBadge(i)}</button>${wti}<div class="wc-name">${esc(nmTxt(w))}${on?` <span class="wc-active-label">${esc(L('计算中','Active'))}</span>`:''}</div></div>
+      <div class="wc-titleline">
+        <span class="wc-slotlbl" aria-hidden="true">${slotBadge(i)}</span>
+        <button type="button" class="wc-name" data-act="wsl" data-i="${i}" aria-label="${esc(replaceLabel)}" title="${esc(replaceLabel)}">${wti}<span>${esc(name)}</span></button>
+        <button type="button" class="wc-calc" data-act="wactivate" data-i="${i}" aria-current="${on}"${on?' aria-disabled="true"':''} aria-label="${esc(calcLabel+' · '+name+' · '+slot)}">${esc(calcLabel)}</button>
+      </div>
       <div class="wc-tools"><button type="button" class="wc-remove" data-act="wclear" data-i="${i}" aria-label="${esc(L('卸下武器','Unequip weapon'))}" title="${esc(L('卸下武器','Unequip weapon'))}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
       ${weaponAffixBlock(i,w)}
       <div class="wc-effects">${tal}${prototypeAugmentHtml(i+6,'w')}</div>
