@@ -2,7 +2,7 @@
 function buildDbLink(cat,o){
   if(!o)return '';
   const id=o.uid||o.mitem||o.key;if(!id)return '';
-  return `<a class="build-db-link" href="/db?${esc(new URLSearchParams({cat,id}).toString())}" target="_blank" rel="noopener">${esc(L('查看资料','Database'))} ↗</a>`;
+  return `<a class="build-db-link" href="/db?${esc(new URLSearchParams({cat,id}).toString())}" target="_blank" rel="noopener" aria-label="${esc(L('查看资料（在新标签页打开）','Database (opens in a new tab)'))}">${esc(L('查看资料','Database'))}</a>`;
 }
 /* Incoming database inspect links never equip or overwrite a saved build on arrival. */
 function buildInspectFromUrl(){

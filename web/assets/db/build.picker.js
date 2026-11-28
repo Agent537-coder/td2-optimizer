@@ -46,17 +46,14 @@ function buildPickerRows(){
   const equipped=!!(current===info.id||(info.group&&!info.group.startsWith('raw:')&&gearGroupKey(gearOf(d.slot))===info.group));
   el.classList.toggle('picker-selected',selected);el.classList.toggle('picker-equipped',equipped);el.setAttribute('aria-pressed',String(selected));
   el.dataset.pickerId=String(info.id);
-  /* 块网格（`gfill`）点一下就是「填入该部位」，没有「先看详情再决定」这一步 ⇒ 不再给每块印「查看」
-     （2026-11-03 用户：整墙都是查看，看着信息很少）。只保留「已装备」这颗小角标。 */
+  /* 块网格仅标记已经装备的候选。 */
   const wall=el.dataset.act==='gfill';
   let mark=el.querySelector('.picker-mark,.badge');
   if(wall&&!equipped){if(mark)mark.remove();return;}
   if(!mark){mark=document.createElement('span');el.append(mark);}
   if(wall){
-    /* 角标只留一颗「✓」（文字会压住 120px 宽的块），语义走 aria-label；已装备块另加描边。 */
-    mark.className='picker-mark picker-corner';
-    mark.textContent='✓';
-    mark.setAttribute('aria-label',L('已装备','Equipped'));
+    mark.className='picker-mark';
+    mark.textContent=L('已装备','Equipped');
     return;
   }
   mark.className='picker-mark';
@@ -105,7 +102,7 @@ function buildPickerPaint(){
  const icon=d.kind==='g'?candidate.gear_icon:candidate.icon,kind=d.kind==='g'?L(G_KIND_ZH[candidate.kind]||'',G_KIND_EN[candidate.kind]||''):L(...W_KIND_ZH[wKindOf(candidate)]);
  const desc=L(candidate.desc_zh||'',candidate.desc_en||candidate.desc_zh||''),tal=d.kind==='g'?gearTalent(candidate):(()=>{const t=weaponFixedTalent(candidate);return t?L(t.zh||t.name||t.en,t.en||t.zh||t.name):'';})();
  const previous=current?nmTxt(current):L('空槽','Empty slot');
- host.innerHTML=`<button type="button" class="mini picker-back" data-act="picker-back">← ${esc(L('返回候选列表','Back to candidates'))}</button><div class="picker-item-head">${icon?iconImg(icon):silIcon(d.slot,'--mut')}<div><span class="picker-kicker">${esc(L('候选 · 未写入','CANDIDATE · PREVIEW'))}</span><h3 tabindex="-1" id="picker-candidate-heading">${esc(nmTxt(candidate))}</h3><p>${esc(kind)}${candidate.brand?' · '+esc(L(candidate.brand,candidate.brand_en||candidate.brand)):''}</p></div></div><p class="picker-current-name">${esc(L('当前：','Current: '))}${esc(previous)}</p>${desc?'<p class="picker-description">'+esc(desc)+'</p>':''}${tal?'<p class="picker-talent"><span>'+esc(L('件自带天赋','Built-in talent'))+'</span> '+esc(tal)+'</p>':''}${buildPickerComparison(d.kind,current,candidate,d.slot)}${d.kind==='g'?buildPickerBrandComparison(candidate,d.slot):''}<p class="picker-disclaimer">${esc(d.kind==='g'?L('候选按该件默认核心 / 副属性预览；应用后仍可编辑。插件与增幅不在本表中。属性差异不是 DPS 提升，整套收益取决于品牌 / 套装门槛及战斗条件。','Candidate uses its default core / affixes; you can edit them after applying. Mods and augments are not included in this table. Attribute differences are not DPS gains; build results depend on set thresholds and combat conditions.'):L('仅比较武器基础数值，不包含天赋、配件和战斗条件；装填时间减少不等于负收益。','Base statistics only, excluding talents, mods and combat conditions. A shorter reload is not a loss.'))}</p>`;
+ host.innerHTML=`<button type="button" class="mini picker-back" data-act="picker-back">${esc(L('返回候选列表','Back to candidates'))}</button><div class="picker-item-head">${icon?iconImg(icon):silIcon(d.slot,'--mut')}<div><span class="picker-kicker">${esc(L('候选 · 未写入','CANDIDATE · PREVIEW'))}</span><h3 tabindex="-1" id="picker-candidate-heading">${esc(nmTxt(candidate))}</h3><p>${esc(kind)}${candidate.brand?' · '+esc(L(candidate.brand,candidate.brand_en||candidate.brand)):''}</p></div></div><p class="picker-current-name">${esc(L('当前：','Current: '))}${esc(previous)}</p>${desc?'<p class="picker-description">'+esc(desc)+'</p>':''}${tal?'<p class="picker-talent"><span>'+esc(L('件自带天赋','Built-in talent'))+'</span> '+esc(tal)+'</p>':''}${buildPickerComparison(d.kind,current,candidate,d.slot)}${d.kind==='g'?buildPickerBrandComparison(candidate,d.slot):''}<p class="picker-disclaimer">${esc(d.kind==='g'?L('候选按该件默认核心 / 副属性预览；应用后仍可编辑。插件与增幅不在本表中。属性差异不是 DPS 提升，整套收益取决于品牌 / 套装门槛及战斗条件。','Candidate uses its default core / affixes; you can edit them after applying. Mods and augments are not included in this table. Attribute differences are not DPS gains; build results depend on set thresholds and combat conditions.'):L('仅比较武器基础数值，不包含天赋、配件和战斗条件；装填时间减少不等于负收益。','Base statistics only, excluding talents, mods and combat conditions. A shorter reload is not a loss.'))}</p>`;
 }
 function buildPickerSelect(kind,id,source){
  const d=state.dlg;if(!d||d.kind!==kind)return;

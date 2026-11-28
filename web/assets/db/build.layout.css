@@ -148,7 +148,7 @@ body[data-hub-page=build] #ggrid .gcard .gc-ft .modblk,body[data-hub-page=build]
 body[data-hub-page=build] #ggrid .gcard .gc-ft .taltx{grid-row:2}
 body[data-hub-page=build] #ggrid .gcard .modblk,body[data-hub-page=build] #ggrid .gcard .taltx{width:100%;max-width:100%;min-width:0;height:36px;min-height:36px;font:12px/1.35 var(--ff-body);padding:3px 0;margin:0;display:flex;align-items:center;gap:4px;white-space:normal;background:transparent;text-align:left;overflow:hidden}
 body[data-hub-page=build] #ggrid .gcard .taltx .tal-name{white-space:normal;overflow-wrap:anywhere}.gear-no-mod{font:12px/36px var(--ff-body);color:var(--mut)}
-body[data-hub-page=build] #ggrid .gcard .taltx .tal-state{display:none}
+body[data-hub-page=build] #ggrid .gcard .taltx .tal-state{color:var(--mut);font-size:11px;line-height:1.2;white-space:nowrap}
 @media(max-width:600px){
  body[data-hub-page=build] #ggrid{gap:8px}
  body[data-hub-page=build] #ggrid .gcard{grid-template-columns:minmax(0,1fr);grid-template-areas:'head' 'art' 'title' 'brand' 'attrs' 'footer';grid-template-rows:28px 88px 40px 32px minmax(110px,1fr) 76px;padding:0 7px 7px;gap:0}
@@ -208,8 +208,6 @@ body[data-hub-page=build] #ggrid .gcard:not(.filled) .gc-mid{grid-column:1/-1;ju
 /* Data-audit refinement; same layout, smaller item art, independent larger brand mark. */
 body[data-hub-page=build] #ggrid .gcard .gc-mid img.ic{width:83px!important;height:75px!important;max-height:75px!important}
 /* gc-wm 已移到卡片绝对定位层，此处不再限定小尺寸 */
-body[data-hub-page=build] #ggrid .gcard .taltx[data-calc=off]::before{content:'○'}
-body[data-hub-page=build] #ggrid .gcard .taltx[data-calc=on]::before{content:'✓'}
 .combat-effect{padding:9px 0;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:5px 8px;font-size:12px}
 .combat-effect>b,.combat-effect>span,.combat-effect>details{width:100%;overflow-wrap:anywhere}
 .combat-effect>span{color:var(--mut)}.combat-effect label{display:flex;gap:6px;align-items:center}.combat-effect input[type=number]{width:62px}.combat-effect p{white-space:pre-line}.combat-presets{display:flex;gap:6px;flex-wrap:wrap;padding-top:8px}.combat-presets button{font:inherit;font-size:12px;min-height:32px}.combat-effect summary{cursor:var(--cur-hover)}

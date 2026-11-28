@@ -91,7 +91,7 @@ body[data-hub-page=build] .wcard.filled .wc-effects .prototype-augment.empty .pr
 body[data-hub-page=build] .wcard.filled .wc-effects .prototype-augment.empty .axchoice{color:inherit}
 body[data-hub-page=build] .wcard.filled .wc-mod{padding:0;border:0;gap:2px 6px;margin:0;align-self:stretch;align-content:start}
 body[data-hub-page=build] .wcard.filled .wmod-row{background:transparent;border:0;border-radius:4px;min-height:44px;padding:4px 6px}
-/* 武器槽位徽章：官方原生书签图形，贴卡片左上角；未选中=1/2/3，计算中=✓，点它切换。
+/* 武器槽位徽章：官方原生书签图形，贴卡片左上角，点它切换当前计算武器。
    颜色随主题切换官方 light/dark 两张（不在 CSS 里染死色）。
    内部 14x28 图默认居中会开 3px 左气，flex-start 后图片左上与按钮左上对齐（用户
    20261030：角标应贴点击域左上角）；wide/narrow 同口径 `top:0` 直接贴 card 上边缘（原 narrow
@@ -109,7 +109,7 @@ body[data-hub-page=build] .wc-slot-badge.dark{display:none}
 html[data-theme=dark] body[data-hub-page=build] .wc-slot-badge{display:none}
 html[data-theme=dark] body[data-hub-page=build] .wc-slot-badge.dark{display:block}
 /* 武器卡（桌面）：只压两处 —— 图像放大到 84×56；配件区 2×2 单行（图标 + 数值），
-   卡片不再按同排最高那张拉伸（副武器短名不再留空）。抬头、名称、✓/✗ 保持原位。 */
+   卡片不再按同排最高那张拉伸（副武器短名不再留空）。抬头、名称和卸下按钮保持原位。 */
 @media(min-width:761px){
  body[data-hub-page=build] #wstrip{align-items:stretch}
  body[data-hub-page=build] #wstrip .wcard.filled .wc-body{grid-template-columns:84px minmax(0,1fr) 28px;grid-template-rows:28px 1fr auto auto;min-height:0;height:auto;gap:6px 8px;padding:0 10px 10px;align-items:start}
@@ -214,6 +214,11 @@ body[data-hub-page=build] #ggrid .gcard.build-gear-card .gc-ft .modblk .mod-labe
 body[data-hub-page=build] #ggrid .gcard.build-gear-card .gc-ft .modblk .mod-value{flex:none;font-weight:600}
 body[data-hub-page=build] #ggrid .gcard.build-gear-card .gc-ft .modblk .mod-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 body[data-hub-page=build] #ggrid .gcard.build-gear-card .gc-ft .taltx .tal-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body[data-hub-page=build] #ggrid .gcard.build-gear-card .gc-ft .taltx:has(.tal-state){display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"icon name" "icon state";align-content:center;row-gap:0}
+body[data-hub-page=build] #ggrid .gcard.build-gear-card .gc-ft .taltx>.tic{grid-area:icon}
+body[data-hub-page=build] #ggrid .gcard.build-gear-card .gc-ft .taltx>.tal-name{grid-area:name}
+body[data-hub-page=build] #ggrid .gcard.build-gear-card .gc-ft .taltx>.tal-state{grid-area:state;justify-self:start}
+body[data-hub-page=build] #ggrid .build-gear-card .taltx::before{display:none}
 @media(max-width:600px){
  body[data-hub-page=build] #ggrid .gcard.build-gear-card .gc-ft{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;row-gap:2px}
  /* 窄屏脚区行序（用户 20261030：原型天赋格与装备天赋格上下互换）：row1 原型天赋
@@ -224,8 +229,6 @@ body[data-hub-page=build] #ggrid .gcard.build-gear-card .gc-ft .taltx .tal-name{
  body[data-hub-page=build] #ggrid .gcard.build-gear-card .gc-ft .modblk{grid-column:1;grid-row:2}
  body[data-hub-page=build] #ggrid .gcard.build-gear-card .gc-ft .taltx{grid-column:1;grid-row:3}
 }
-body[data-hub-page=build] #ggrid .gcard.build-gear-card .gc-ft .taltx .tal-state{display:none}
-body[data-hub-page=build] #ggrid .build-gear-card .taltx::before{display:none}
 .build-gear-prototype{display:flex;align-items:center;gap:4px;min-width:0;min-height:44px;border:0;padding:0;background:transparent;font:12px/1.4 var(--ff-body)}
 .build-gear-prototype>span{min-width:0;overflow-wrap:anywhere}.build-gear-prototype small{font-size:10px;color:var(--mut);white-space:nowrap}
 .build-gear-prototype.empty{color:var(--mut)}
@@ -579,6 +582,7 @@ body[data-hub-page=build] .wcard.filled .wc-titleline .wc-ti{display:block;posit
 /* 名字吃满剩余宽度（右侧给绝对定位的 × 留 32px）：flex:0 1 auto 会让名字只有内容宽，
    而 overflow-wrap:anywhere 再把「CTAR-21」折成「CTAR-」/「21」（导出图实测，2026-11-03 修）。 */
 body[data-hub-page=build] .wcard.filled .wc-titleline .wc-name{flex:1 1 auto;min-width:0;padding:0 32px 0 0}
+.wc-active-label{font:500 11px/1.4 var(--ff-body);color:var(--mut);white-space:nowrap}
 @media(max-width:760px){
  /* 名字行上下留白压到 5px（用户 20261030：武器名称的上下 padding 太大）：名字自身 `padding` 早已是
     0，真正撑高的是 `layout.css:34` 的 `min-height:44px`（本块后写位盖掉）与 `layout.css:36` 那族的

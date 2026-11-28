@@ -63,8 +63,6 @@
   :where(button,[tabindex]):focus-visible{outline:2px solid var(--bone);outline-offset:2px}
   /* 白线条图标在浅色主题下反色（名单 = 构建期像素检测 `_meta.mono_icons`，与资料库同一套） */
   [data-theme=light] img.mono{filter:invert(1) drop-shadow(0 1px 1px rgba(0,0,0,.12))}
-  /* 选中态**不许只靠颜色**表达（无障碍红线）：`aria-pressed` 之外再给一个字形标记。 */
-  .chip[aria-pressed="true"]::before,.axc[aria-pressed="true"]::before{content:"✓";margin-right:4px;font-size:.92em}
   /* 一键配装的「搜索式多选」（替代原来 96 颗品牌 chip 与整池副属性 chip）*/
   .optadd{display:flex;align-items:center;gap:5px;min-width:0}
   .optadd input[type=search]{flex:1 1 110px;min-width:0;font-size:12px;padding:4px 7px;text-transform:none;letter-spacing:0}
@@ -79,6 +77,7 @@
      而 `base.css` 给 `.chip` 与所有 `button` 都上了 `font-weight:700` ⇒ 整排**带数字的粗体**。
      本页一律压到 500（层次靠字号与大写），不改 base.css —— 那本文件另外三页在用。 */
   .chip,.chip.on{font-weight:500}
+  :is(.chip,.axc)[aria-pressed="true"]{font-weight:700;text-decoration:underline;text-underline-offset:.2em}
   .chip-locked{opacity:.4;pointer-events:none}
   /* ⚠️ 上面这些类里有一批现在是真正的 `<button>`，而 `base.css` 给所有 `button` 上了
      `font-weight:700;text-transform:uppercase`。凡**带数字**的（`.axv` `.wmod-a` `.mTile b` `.rnum`）

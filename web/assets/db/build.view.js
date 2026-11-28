@@ -148,10 +148,10 @@ function wmodBlock(w,weaponSlot){
   }).join('');
   return `<div class="wc-mod">${body}</div>`;
 }
-/* 槽位徽章：官方原生图形（书签形），已装备=✓、主/副/随身=1/2/3。 */
+/* 官方槽位徽章对应主武器、副武器和随身武器。 */
 const SLOT_BADGE_KIND=['primary','secondary','sidearm'];
-function slotBadge(i,on){
-  const kind=on?'generic':(SLOT_BADGE_KIND[i]||'generic');
+function slotBadge(i){
+  const kind=SLOT_BADGE_KIND[i];
   const base='/assets/db/img/ui/state-equipped_'+kind;
   return '<img class="wc-slot-badge" src="'+base+'-light.png" alt="" aria-hidden="true">'
     +'<img class="wc-slot-badge dark" src="'+base+'-dark.png" alt="" aria-hidden="true">';
@@ -186,7 +186,7 @@ function renderWeapons(){  $('#wstrip').innerHTML=W_SLOTS.map((sn,i)=>{
       <div class="topbar"></div>
       <div class="wc-body"><div class="wc-mid">${iconImg(w.icon).replace('class="ic"','class="ic" style="width:auto;height:auto;max-width:100%;max-height:100%;border:none;background:none"')}</div>
       <div class="wc-col">
-      <div class="wc-titleline"><button type="button" class="wc-slotlbl" data-act="wactivate" data-i="${i}" aria-pressed="${on}" aria-label="${esc(on?L('计算中','Active'):L('用于计算','Use for calculation'))}" title="${esc((on?L('计算中','Active'):L('用于计算','Use for calculation'))+' · '+L(sn[0],sn[1]))}">${slotBadge(i,on)}</button>${wti}<div class="wc-name">${esc(nmTxt(w))}</div></div>
+      <div class="wc-titleline"><button type="button" class="wc-slotlbl" data-act="wactivate" data-i="${i}" aria-pressed="${on}" aria-label="${esc(on?L('计算中','Active'):L('用于计算','Use for calculation'))}" title="${esc((on?L('计算中','Active'):L('用于计算','Use for calculation'))+' · '+L(sn[0],sn[1]))}">${slotBadge(i)}</button>${wti}<div class="wc-name">${esc(nmTxt(w))}${on?` <span class="wc-active-label">${esc(L('计算中','Active'))}</span>`:''}</div></div>
       <div class="wc-tools"><button type="button" class="wc-remove" data-act="wclear" data-i="${i}" aria-label="${esc(L('卸下武器','Unequip weapon'))}" title="${esc(L('卸下武器','Unequip weapon'))}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
       ${weaponAffixBlock(i,w)}
       <div class="wc-effects">${tal}${prototypeAugmentHtml(i+6,'w')}</div>
@@ -523,7 +523,7 @@ function renderGear(){
     const gcounted=!!(gkey&&combatVisibleRows(gkey).length);
     const gNote=gkey?L('天赋','Talent')+'：'+gn+' · '+gstat:L('选择装备天赋','Pick gear talent');
     const gtico=gObj?talIcon(gObj,'tic tic-s'):'';
-    const tal=gpool.keys.length?`<button type="button" class="taltx${gkey?'':' empty'}${gkey&&!gcounted?' na':''}" data-act="gtal" data-i="${i}"${gpool.locked?' data-own="1"':''} aria-pressed="${gkey?'true':'false'}" title="${esc(gNote)}">${gtico}<span class="tal-name">${esc(gn||L('＋ 天赋','＋ Talent'))}</span>${gkey?'<span class="tal-state">'+esc(gstat)+'</span>':''}</button>`:'<div class="taltx tal-reserve" aria-hidden="true"></div>';
+    const tal=gpool.keys.length?`<button type="button" class="taltx${gkey?'':' empty'}${gkey&&!gcounted?' na':''}" data-act="gtal" data-i="${i}"${gpool.locked?' data-own="1"':''} aria-pressed="${gkey?'true':'false'}" title="${esc(gNote)}">${gtico}<span class="tal-name">${esc(gn||L('＋ 天赋','＋ Talent'))}</span>${gkey?'<span class="tal-state">'+esc(gcounted?L('计入','Counted'):L('未计入','Excluded'))+'</span>':''}</button>`:'<div class="taltx tal-reserve" aria-hidden="true"></div>';
     const ovr=canOvr(i)?`<button class="ovrbtn${state.ovr[i]?' on':''}" data-act="ovr" data-i="${i}" title="${esc(L('临时套装(Override)：开启后本格可插插件','Override set: enables mod slot on this piece'))}">OVR</button>`:'';
     /* 原型档开着时，非奇特件渲成紫色（官方原型色 --rar-proto）+ 一颗「原型」标，
        让「这一套现在按原型算」在卡面上看得见，不用去右栏找开关。 */
@@ -571,7 +571,7 @@ function reqChip(act,key,on,txt,extra){
     +` aria-pressed="${on?'true':'false'}"${extra||''}>${esc(txt)}</button>`;
 }
 /* ── 搜索式多选（用户 2026-09-14：「条件那一大片 chip 收起来」）───────────────────────
-   已选 = 一排带 ✓ 的 chip（点一下取消）；加项 = 一个输入框 + 原生 datalist（打字即过滤、
+   已选 = 一排高亮的 chip（点一下取消）；加项 = 一个输入框 + 原生 datalist（打字即过滤、
    上下键可选、回车添加）+ 一颗「＋」。原来品牌那一行一次性摊 96 颗 chip，把「开始配装」
    压到看不见的地方 ⇒ 池子再大也不该占版面。 */
 function reqAddBox(id,act,opts,ph){
