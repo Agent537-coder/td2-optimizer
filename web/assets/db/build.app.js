@@ -10,7 +10,7 @@ function vnum(id,def){const v=parseFloat($(id).value);return isNaN(v)?def:v;}
 const RCELLS=[
   ['dps',['爆发 DPS','Burst DPS'],'DPS','dmg',1],
   ['dpm',['弹匣伤害','Mag DMG'],'DPM','dmg',1],
-  ['sdps',['当前条件的弹匣快照','Current magazine snapshot'],'SDPS','dmg',1],
+  ['sdps',['含换弹 DPS','DPS incl. reload'],'SDPS','dmg',1],
   ['bullet',['命中伤害期望','Expected hit DMG'],'BulletDamage','dmg'],
   ['panel',['面板单发','Panel Hit'],'Damage','dmg'],
   ['armor',['护甲','Armor'],'Armor','def'],
@@ -73,8 +73,8 @@ const RCELLS=[
 function fillGridLabels(){
   const g=$('#r_grid');if(!g)return;
   const note=`<p class="result-scope">${esc(L(
-    '下面是当前条件下的枪械弹匣快照，不是实战持续 DPS。技能、治疗、状态和未支持天赋在「未进 DPS」里。',
-    'These numbers are a firearm magazine snapshot under the current conditions, not sustained combat DPS. Skills, healing, status effects, and unsupported talents stay under “not in DPS”.'
+    '按当前战斗条件计算武器输出。技能、治疗和状态效果可在「检查效果」查看。',
+    'Weapon damage uses your current combat conditions. See Check effects for skills, healing and status effects.'
   ))}</p>`;
   g.innerHTML=note+RCELLS.concat(STATCELLS).map(([k,zh,,role,big])=>
     `<div class="rcell${big?' k':''}"><span class="rlbl">${esc(L(zh[0],zh[1]))}</span>`+
@@ -306,10 +306,15 @@ function evalBuildScoped(w,gear,opt){
   };
   visit(0);return best||compute();
 }
-/* 战斗参数（界面控件 → 引擎 params）。抽出来是为了让试算与渲染用同一份口径。 */
+const BUILD_COMBAT_INPUTS=[
+  ['hit','#p_hit',100],['headshot','#p_hs',10],
+  ['outcover','#p_oc',100],['armorPct','#p_ar',60],
+];
+function buildCombatInputs(){
+  return Object.fromEntries(BUILD_COMBAT_INPUTS.map(([key,id,def])=>[key,vnum(id,def)]));
+}
 function bpParams(){
-  return {hit:vnum('#p_hit',100),headshot:vnum('#p_hs',10),outcover:vnum('#p_oc',100),
-          armorPct:vnum('#p_ar',60),specialTalent:'',bp:state.bp};
+  return {...buildCombatInputs(),specialTalent:'',bp:state.bp};
 }
 function recalc(){
   /* 【护栏】**结果区的锚点节点不在 ⇒ 宁可不渲染，也不许抛。**
@@ -319,13 +324,14 @@ function recalc(){
      2026-09-13 真踩：`#r_grid` 改名、而 `recalc()` 里还写着 `$('#r_build').innerHTML=…`。
      现在缺节点就静默返回（`fillGridLabels()` 同样自带护栏），故障缩成「那一块没数字」。 */
   if(!$('#r_build')||!$('#r_grid'))return;
+  scheduleSync(); // A direct condition input also updates the local draft.
   const wi=state.wactive>=0?state.wslots[state.wactive]:null;
   if(wi==null){
     COMBAT_LAST=null;
     const gear=state.slots.map((raw,i)=>gearOf(i));
     const gathered=collectGearBonus();
     const gcount=gear.filter(Boolean).length;
-    $('#r_build').innerHTML=gcount?`<b>${gcount}/6 ${esc(L('装备','gear'))}</b> · ${esc(L('选择武器后计算枪械输出','Select a weapon to calculate firearm output'))}`:`<span class="spin"></span> ${esc(L('点击上方一把已装武器即可开始计算','Click an equipped weapon to calculate'))}`;
+    $('#r_build').innerHTML=gcount?`<b>${gcount}/6 ${esc(L('装备','gear'))}</b> · ${esc(L('选择武器后计算枪械输出','Select a weapon to calculate firearm output'))}`:`<span class="spin"></span> ${esc(L('装备一把武器即可查看伤害','Equip a weapon to see its damage'))}`;
     ['dps','dpm','sdps'].concat(RCELLS.concat(STATCELLS).map(c=>c[0])).forEach(k=>{const el=$('#v_'+k);if(el)el.textContent='—';});
     $('#r_warn').innerHTML='';$('#r_hits').innerHTML='';renderCharts(null);renderAgentPanel(gathered);
     return;
@@ -490,9 +496,6 @@ function applyLangText(){
   put('#s_weapons','武器','Weapons');put('#s_gear','装备','Gear');put('#s_skills','技能','Skills');
   put('#h_tw','手填词条','Manual Affix');
   put('#h_cond','战斗条件','Combat Params');put('#h_res','属性与加成','Stats & bonuses');put('#h_analysis','伤害分析','Damage Analysis');
-  /* 开发状态提示：与 `dashboard_build.html` 里预置的中文同句，切语言时由这里覆盖。 */
-  put('#build-wip','配装器仍在开发中，部分功能尚未完善，结果仅供参考。',
-      'The build planner is still under development — some features are incomplete. Results are for reference only.');
   put('#l_hit','命中率 %','Hit %');put('#l_hs','爆头率 %','Headshot %');put('#l_oc','掩体外比例 %','Out-of-cover %');put('#l_ar','装甲比例 %','Armor %');put('#l_sp','当前天赋的弹匣循环','Magazine cycle for active talent');
   put('#l_bpvp','PvP 模式（天赋取官方 PvP 数值）','PvP mode (official PvP talent values)');put('#l_bspec','专长','Specialization');put('#l_bsp','专长加成 15%','Specialization bonus 15%');put('#l_bexp','精通','Expertise');
   put('#l_bwatch','千级手表','Watch (1000)');
@@ -582,7 +585,6 @@ function renderAll(){
   if(state.dlg)renderDlg();else closeDlg();
   refocusBack();                                // 刚关掉弹窗 ⇒ 焦点回到那一格（键盘选件的下一跳才不会掉）
   restoreFocus();                               // 其余一切重渲：把焦点放回用户刚才那颗控件上
-  scheduleSync();                               // 每一次重渲之后落一份本地存档（刷新不再回到空页）
   if(typeof buildLayoutPaint==='function')buildLayoutPaint();
   buildPickerNotice();
 }
@@ -1004,16 +1006,13 @@ function indexDb(){
   for(const s of arr(DB.gearsets_official)){for(const t of arr(s&&s.tiers))for(const e of arr(t&&t.effects))if(e)add(e.attr_zh,e.attr_en);
     for(const t of arr(s&&s.tiers))for(const tl of arr(t&&t.talents))if(tl)add(tl.zh,tl.en);}
 }
-/* ── 本地存档（`td2build`）───────────────────────────────────────────────────────
-   原来配装台一个字都不存：刷新 = 回到空页，手配半小时全没了；而「导出 / 导入」是
-   唯一能把一套配装带走或比对两条路线的路径。存的**只有下标与 code 串**（与 `state` 同构），
-   不存件对象 ⇒ 数据层重排后老存档只会**失效**（下面逐键校验），不会指向另一件装备。
-   ⚠️ `opt.res` / `dlg` / `undo` 一律不落盘：那是计算结果与瞬时 UI，不是用户的选择。 */
+/* 本机草稿与 JSON 导出沿用分享配装的物品标识，读取时再定位当前资料库下标。
+   旧档没有物品标识，仍用原有逐项校验。计算结果与临时界面状态不落盘。 */
 const TD2_BUILD_KEY='td2build';
 const SAVE_KEYS=['wslots','wactive','slots','ovr','gmods','wmods','waffix','skill','skillVariant','talents','bonuses','tweaks',
   'core','affix','gtal','bp','tperfect','folds'];
 function snapshot(){
-  const o={};SAVE_KEYS.forEach(k=>{o[k]=state[k];});
+  const o={combatInputs:buildCombatInputs()};SAVE_KEYS.forEach(k=>{o[k]=state[k];});
   /* 折叠位（手填词条 / 战斗条件 / 档位与目标）也进存档：用户收过一次就别下次回来再收一遍 */
   o.folds={};['fold_tw','fold_cond','fold_tgt','fold_opt'].forEach(id=>{const el=document.getElementById(id);
     if(el)o.folds[id]=!!el.open;});
@@ -1023,7 +1022,10 @@ function snapshot(){
 let syncTimer=null;
 function scheduleSync(){
   if(syncTimer)clearTimeout(syncTimer);
-  syncTimer=setTimeout(()=>{syncTimer=null;try{lsSet(TD2_BUILD_KEY,JSON.stringify(snapshot()));}catch(e){}},350);
+  syncTimer=setTimeout(()=>{syncTimer=null;persistBuildDraft();},350);
+}
+function persistBuildDraft(){
+  try{lsSet(TD2_BUILD_KEY,JSON.stringify(buildShareDocument({includeWorkspace:true})));}catch(_){}
 }
 function clearSaved(){try{lsSet(TD2_BUILD_KEY,'');}catch(e){}}
 /* 逐键校验后落地：数组长度不对、下标越界（GEAR_MAP / DB.weapons 取不到）⇒ 该项整体作废，
@@ -1041,7 +1043,9 @@ function applySavedWmods(bags){
     const kept={};
     Object.keys(bag).forEach(code=>{
       const idx=bag[code],m=Number.isInteger(idx)?rows[idx]:null;
-      if(m&&m.slot===code)kept[code]=idx;else dropped++;
+      const weapon=DB.weapons[state.wslots[i]];
+      if(m&&m.slot===code&&wmSlots(weapon).includes(code)&&wmCands(weapon,code).includes(idx))kept[code]=idx;
+      else dropped++;
     });
     out.push(Object.keys(kept).length?kept:null);
   }
@@ -1060,7 +1064,7 @@ function saveIssueText(){
     SAVE_ISSUES.waffix+' weapon talent(s) are no longer offered; left empty for you to pick again.'));
   return out.join(' ');
 }
-function applySaved(raw){
+function applySaved(raw,{allowEmpty=false}={}){
   buildPickerUndo=null;
   if(!raw||typeof raw!=='object')return false;
   SAVE_ISSUES={wmods:0,slots:0,waffix:0};
@@ -1068,7 +1072,7 @@ function applySaved(raw){
   const W=arr(DB.weapons);
   if(Array.isArray(raw.wslots)&&raw.wslots.length===3){
     const ws=raw.wslots.map(x=>(Number.isInteger(x)&&x>=0&&x<W.length)?x:null);
-    if(ws.some(x=>x!=null)){state.wslots=ws;state.wactive=Number.isInteger(raw.wactive)&&ws[raw.wactive]!=null?raw.wactive:ws.findIndex(x=>x!=null);ok=true;}
+    if(allowEmpty||ws.some(x=>x!=null)){state.wslots=ws;state.wactive=Number.isInteger(raw.wactive)&&ws[raw.wactive]!=null?raw.wactive:ws.findIndex(x=>x!=null);ok=true;}
   }
   if(Array.isArray(raw.slots)&&raw.slots.length===6){
     /* ⚠️ 光判「这个下标还在库里」不够：`DB.gear` 一重烘就整体位移，实测拿 9-22 那代存档按当前库恢复 ⇒
@@ -1081,7 +1085,7 @@ function applySaved(raw){
        （线上 330 实测复现：首访无提示 → 自动存盘 → 再刷即现）。只对**填了值却过不了校验**的格子计数。 */
     const next=raw.slots.map((x,i)=>{if(x==null)return null;const g=Number.isInteger(x)?GEAR_MAP[x]:null;if(g&&g.slot_idx===i)return x;slotDropped++;return null;});
     SAVE_ISSUES.slots=slotDropped;
-    if(next.some(x=>x!=null)){
+    if(allowEmpty||next.some(x=>x!=null)){
       state.slots=next;ok=true;
       state.core=arr(raw.core).length===6?raw.core.map((c,i)=>(c&&randomSlotHas(next[i],'core',c))?c:null):[null,null,null,null,null,null];
       state.affix=arr(raw.affix).length===6?raw.affix.map((a,i)=>arr(a).filter(c=>randomSlotHas(next[i],-1,c))):[[],[],[],[],[],[]];
@@ -1121,7 +1125,11 @@ function applySaved(raw){
   /* 旧存档可能带着 `condTier: 'half'`——那是**旧默认值**留下的（当时界面上没有这个开关，
      用户从没选过）。2026-11-03 起默认改成「满值」，所以载入时丢掉 half，
      只保留用户真正表达过的 off / full；要半程就重新在「检查效果」里选。 */
-  Object.keys(state.bp.condTier).forEach(k=>{if(state.bp.condTier[k]==='half')delete state.bp.condTier[k];});
+  if(!raw.combatInputs)Object.keys(state.bp.condTier).forEach(k=>{if(state.bp.condTier[k]==='half')delete state.bp.condTier[k];});
+  if(ok)for(const [key,id,def] of BUILD_COMBAT_INPUTS){
+    const value=raw.combatInputs?.[key];
+    $(id).value=String(Number.isFinite(value)?Math.min(100,Math.max(0,value)):def);
+  }
   if(!OPT_SKILL_TIERS[state.bp.player_skill_tier])state.bp.player_skill_tier='normal';
   if(state.bp.stance!=='stationary')state.bp.stance='mobile';
   state.bp.sp=Object.fromEntries(BP_WT.map(([k])=>[k,raw.bp?.spMode==='all-default-v1'?state.bp.sp?.[k]!==false:true]));
@@ -1168,13 +1176,20 @@ function randomSlotHas(raw,kind,code){
 }
 function restoreSaved(){
   let raw=null;try{const t=lsGet(TD2_BUILD_KEY);raw=t?JSON.parse(t):null;}catch(e){raw=null;}
-  const ok=applySaved(raw);
-  /* 本机草稿跨资料库重烘恢复时同样不许静默：校验拦下的件数写进本页提示位（role=status / aria-live） */
-  if(saveIssueText()&&typeof buildShareNotice==='function')buildShareNotice(saveIssueText());
-  return ok;
+  if(!raw)return false;
+  try{
+    // Bare snapshots are the legacy local format.
+    if(!raw.items){
+      const ok=applySaved(raw);
+      if(saveIssueText())buildShareNotice(saveIssueText());
+      return ok;
+    }
+    return applyBuildFile(raw);
+  }catch(_){buildShareNotice(L('无法载入本机配装。','Unable to load the local build.'));return false;}
 }
 function exportBuild(){
-  const blob=new Blob([JSON.stringify({v:1,app:'agent-hub-build',data:(DB&&DB._meta&&DB._meta.version)||'',build:snapshot()},null,1)],
+  const saved=buildShareDocument({includeWorkspace:true});
+  const blob=new Blob([JSON.stringify({...saved,app:'agent-hub-build',data:DB._meta?.version||''},null,1)],
     {type:'application/json'});
   const a=document.createElement('a');
   a.href=URL.createObjectURL(blob);a.download='agent-hub-build.json';
@@ -1185,11 +1200,20 @@ async function importBuild(file){
   let doc=null;
   try{doc=JSON.parse(await file.text());}catch(e){warnImport(L('文件不是有效的 JSON','Not valid JSON'));return;}
   if(!doc||!doc.build){warnImport(L('文件里没有配装数据','No build in this file'));return;}
-  if(!applySaved(doc.build)){warnImport(L('这份配装与当前装备库对不上','This build does not match the current gear library'));return;}
+  try{
+    if(!applyBuildFile(doc))throw new Error('Invalid build');
+  }catch(_){
+    warnImport(L('这份配装与当前装备库对不上','This build does not match the current gear library'));
+    return;
+  }
   state.opt.res=null;state.opt.applied=false;renderAll();
-  /* 导入文件按原生下标格式（与本机草稿同一条纪律，不自造第二套）：这里只能验形状，
-     拦下来的件数照样落到本页提示位，不让用户以为导进来了就是自己那一身。 */
-  if(saveIssueText()&&typeof buildShareNotice==='function')buildShareNotice(saveIssueText());
+}
+function applyBuildFile(doc){
+  const {raw,missing,moved}=doc.items?buildShareRemap(doc,{allowEmpty:true}):{raw:doc.build,missing:0,moved:0};
+  const ok=applySaved(raw,{allowEmpty:!!doc.items});
+  const notice=[buildShareMissingText(missing),buildShareWmodNote(moved)].filter(Boolean).join(' ');
+  if(notice)buildShareNotice(notice);
+  return ok;
 }
 function warnImport(msg){
   const el=$('#r_warn');if(el)el.innerHTML=`<div class="wnote">${esc(msg)}</div>`;
@@ -1315,7 +1339,7 @@ function buildEffectLabel(key){
 function flushPendingBuildSave(){
  if(!syncTimer)return;
  clearTimeout(syncTimer);syncTimer=null;
- try{lsSet(TD2_BUILD_KEY,JSON.stringify(snapshot()));}catch(_){}
+ persistBuildDraft();
 }
 window.addEventListener('pagehide',flushPendingBuildSave);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushPendingBuildSave();});

@@ -122,7 +122,7 @@ function buildPickerCommit(remove=false){
    if(remove&&state.wactive===d.slot)state.wactive=state.wslots.findIndex(x=>x!=null);else if(!remove&&state.wactive<0)state.wactive=d.slot;
   }
   const after=buildPickerSlot(d.kind,d.slot);buildPickerUndo={kind:d.kind,slot:d.slot,before,after:JSON.stringify(after),label:remove?L('已卸下装备','Item removed'):L('已装备：','Equipped: ')+nmTxt(item)};
-  closeDlg();if(d.kind==='g')document.getElementById('build-item-dialog')?.close();renderAll();buildPickerNotice();
+  closeDlg();if(d.kind==='g')document.getElementById('build-item-dialog')?.close();renderAll();buildInspectApplied(item);buildPickerNotice();
  }catch(error){buildPickerRestore(d.kind,d.slot,before);buildPickerUndo=null;if(state.dlg){d.pickerError=L('应用失败，原配装已保留','Could not apply. Original loadout retained.');buildPickerPaint();}else{buildPickerFeedbackShow(L('应用失败，原配装已保留','Could not apply. Original loadout retained.'),{key:'fail',auto:false});}}
  finally{buildPickerBusy=false;}
 }

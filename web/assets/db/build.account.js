@@ -29,7 +29,9 @@ function buildAccountDialog(title){
 async function buildAccountSave(asNew=false,resumeName=''){
   try{await buildAccountRequest('GET');}catch(e){if(e.message==='login_required')return buildAccountLogin('save',{asNew,name:resumeName});buildShareNotice(buildAccountError(e));return;}
   if(!buildShareSelected()){buildShareNotice(L('先装备一件武器或防具。','Equip a weapon or gear first.'));return;}
-  const current=asNew?null:buildAccountCurrent,doc=buildShareDocument(),d=buildAccountDialog(L('保存配装','Save build'));
+  const current=asNew?null:buildAccountCurrent;
+  const doc={...buildShareDocument(),preview:buildSharePreview()};
+  const d=buildAccountDialog(L('保存配装','Save build'));
   const f=document.createElement('form'),l=document.createElement('label'),i=document.createElement('input'),help=document.createElement('p'),notice=document.createElement('p'),submit=document.createElement('button');
   l.textContent=L('配装名称','Build name');i.required=true;i.maxLength=60;i.value=resumeName||current?.name||'';i.autocomplete='off';l.append(i);
   help.textContent=L('保存装备、词条、天赋与条件数据。图片仅下载到本地。','Save gear, attributes, talents and conditions. Images download locally.');notice.setAttribute('role','status');submit.type='submit';submit.textContent=current?L('更新这份配装','Update this build'):L('保存到我的配装','Save to my builds');f.append(l,help,notice,submit);
@@ -45,7 +47,7 @@ async function buildAccountRecords(){
     const row=document.createElement('section'),name=document.createElement('strong'),date=document.createElement('time'),load=document.createElement('button'),remove=document.createElement('button');name.textContent=record.name;date.dateTime=record.updatedAt;date.textContent=new Date(record.updatedAt).toLocaleString(L('zh-CN','en'));load.type=remove.type='button';load.textContent=L('载入','Load');remove.textContent=L('删除','Delete');
     const preview=document.createElement('details'),summary=document.createElement('summary');summary.textContent=L('装备与词条','Gear and attributes');preview.append(summary);const data=record.document.preview;
     if(data){const card=window.AgentHubBuildCard.render(data,null,LANG);if(card)preview.append(card);}
-    load.onclick=()=>{try{const {raw,missing,moved}=buildShareRemap(structuredClone(record.document));if(!applySaved(raw))throw Error('invalid');buildAccountCurrent=record;renderAll();scheduleSync();d.close();buildShareNotice([missing?L('部分物品已不在当前资料库，对应槽位留空。','Some items are unavailable; those slots remain empty.'):L('已载入：','Loaded: ')+record.name,buildShareWmodNote(moved)].filter(Boolean).join(' '));}catch(e){notice.textContent=buildAccountError(e);}};
+    load.onclick=()=>{try{const {raw,missing,moved}=buildShareRemap(structuredClone(record.document));if(!applySaved(raw,{allowEmpty:true}))throw Error('invalid');buildAccountCurrent=record;renderAll();scheduleSync();d.close();buildShareNotice([missing?L('部分物品已不在当前资料库，对应槽位留空。','Some items are unavailable; those slots remain empty.'):L('已载入：','Loaded: ')+record.name,buildShareWmodNote(moved)].filter(Boolean).join(' '));}catch(e){notice.textContent=buildAccountError(e);}};
     remove.onclick=async()=>{if(remove.dataset.confirm!=='yes'){remove.dataset.confirm='yes';remove.textContent=L('确认删除','Confirm delete');return;}remove.disabled=true;try{await buildAccountRequest('DELETE',{id:record.id,revision:record.revision});if(buildAccountCurrent?.id===record.id)buildAccountCurrent=null;row.remove();notice.textContent=L('已删除配装记录。','Build record deleted.');}catch(e){notice.textContent=buildAccountError(e);}finally{remove.disabled=false;}};
     row.append(name,date,preview,load,remove);d.append(row);
   }

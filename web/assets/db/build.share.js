@@ -40,8 +40,9 @@ function buildSharePreview(){
   const spec=BP_SPEC_LIST.find(x=>x.id===state.bp.spec);
   return {weapons,gear,skills,context:{mode:state.bp.pvp?'PvP':'PvE',prototype:!!state.bp.prototype,specialization:spec?names(spec):null}};
 }
-function buildShareDocument(){
-  const saved=JSON.parse(JSON.stringify(snapshot()));delete saved.opt;delete saved.folds;
+function buildShareDocument({includeWorkspace=false}={}){
+  const saved=JSON.parse(JSON.stringify(snapshot()));
+  if(!includeWorkspace){delete saved.opt;delete saved.folds;}
   /* ⚠️ 不再把 `preview` 塞进链接（2026-11-03）：那是一份**纯派生**的展示快照
      （名字 / 英文名 / 图标路径 / 排版好的词条文字 / 稀有度），接收端在 `renderSharedPreview()`
      里本来就用 `buildSharePreview()` 现算，**没有任何地方读回 `doc.preview`**。
@@ -94,7 +95,7 @@ function buildShareWmods(items,raw){
 function buildShareMissingText(missing){return missing?L(missing+' 件物品暂未找到，载入时对应位置留空。',missing+' items unavailable; their slots will stay empty.'):'';}
 function buildShareMovedText(moved){return moved?L('已按资料库重新定位 '+moved+' 件武器配件。',moved+' weapon mods were relocated to the current library.'):'';}
 function buildShareWmodNote(moved){return [buildShareMovedText(moved),typeof saveIssueText==='function'?saveIssueText():''].filter(Boolean).join(' ');}
-function buildShareRemap(doc){
+function buildShareRemap(doc,{allowEmpty=false}={}){
   if(!doc||doc.v!==1||!doc.build||!doc.items)throw new Error('Invalid build');
   const raw=doc.build,items=doc.items;let missing=0;
   const map=(ids,length,rows,find)=>{
@@ -107,7 +108,7 @@ function buildShareRemap(doc){
   raw.skill=map(items.skills,2,SKILLS,(x,id)=>x.zh===id).map(i=>i==null?-1:i);
   raw.gmods=map(items.mods,6,GMODS,(x,id)=>id&&x.code===id.code&&modVal(x)===id.val&&(x.unit||'')===id.unit);
   const wmod=buildShareWmods(items,raw);
-  if(!raw.wslots.some(x=>x!=null)&&!raw.slots.some(x=>x!=null))throw new Error('No matching items');
+  if(!allowEmpty&&!raw.wslots.some(x=>x!=null)&&!raw.slots.some(x=>x!=null))throw new Error('No matching items');
   return {raw,missing:missing+wmod.missing,moved:wmod.moved};
 }
 async function buildShareRestoreFromUrl(){
@@ -124,8 +125,7 @@ async function buildShareRestoreFromUrl(){
     box.innerHTML='<div><strong>'+esc(L('分享的配装','Shared build'))+'</strong><p>'+esc(names.join(' · '))+'</p><p>'+esc([buildShareMissingText(missing)||L('载入后可查看完整词条和计算条件。','Load to inspect all attributes and calculation conditions.'),buildShareMovedText(moved)].filter(Boolean).join(' '))+'</p></div>';
     const button=document.createElement('button');button.className='mini';button.type='button';button.textContent=L('载入配装','Load build');
     button.onclick=()=>{
-      state.wslots=[null,null,null];state.slots=[null,null,null,null,null,null];
-      if(!applySaved(raw)){buildShareNotice(L('无法载入这份配装。','Unable to load this build.'));return;}
+      if(!applySaved(raw,{allowEmpty:true})){buildShareNotice(L('无法载入这份配装。','Unable to load this build.'));return;}
       buildAccountCurrent=null;state.opt.res=null;state.opt.applied=false;renderAll();scheduleSync();box.remove();
       buildShareNotice([L('已载入分享配装。','Shared build loaded.'),buildShareMissingText(missing),buildShareWmodNote(moved)].filter(Boolean).join(' '));
     };box.appendChild(button);

@@ -1,10 +1,7 @@
 /* Approved Pen mLXAp / qSebX: grid, density and current-item editor. */
-/* ⚠️ 行号从 2 起（2026-10-12）：`#build-wip` 那条开发状态提示要占**第 1 行整宽**，
-   而 grid 的自动排布给不了它 —— 跨栏项必须等两栏都空出来，会被挤到隐式第 4 行（实测 top=882，
-   在 900 高的视口里正好掉到折叠线下面、PC 上完全看不见）。所以把原 1/2/3 统一后移一行，
-   并在 `grid-template-rows` 里显式留出 4 行。手机端 `main{display:block}`，行号不起作用。 */
-body[data-hub-page=build] main{max-width:1440px;padding:24px 96px 60px;grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:auto auto auto auto;gap:14px 24px}
-body[data-hub-page=build] #build-toolbar{grid-column:1;grid-row:2;padding:0;background:none;border:0;box-shadow:none;position:relative}
+body[data-hub-page=build] main{max-width:1440px;padding:24px 96px 60px;grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:auto auto auto;gap:14px 24px}
+body[data-hub-page=build] main:has(> #build-inspect,> #build-shared-preview,> #build-share-status:not(:empty)){grid-template-rows:auto auto auto auto}
+body[data-hub-page=build] #build-toolbar{grid-column:1;grid-row:-4;padding:0;background:none;border:0;box-shadow:none;position:relative}
 #build-toolbar .hd{display:flex;align-items:center;gap:12px;min-height:44px;padding:0}
 #build-toolbar h1{flex:1;min-width:0;margin:0;font:600 26px/1.35 var(--ff-body)}
 #build-toolbar::after,.build-editor-head::after{display:none}
@@ -17,7 +14,7 @@ body[data-hub-page=build] #build-toolbar{grid-column:1;grid-row:2;padding:0;back
 #build-toolbar :is(#lang,#theme){display:none}
 #build-toolbar .build-share-menu>div{top:calc(100% + 6px);z-index:60;box-shadow:var(--shadow-menu)}
 #build-toolbar .build-share-menu>div button{justify-content:flex-start;width:100%;white-space:normal;text-align:left}
-body[data-hub-page=build] #build-quick{grid-column:1;grid-row:3;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;z-index:40;padding:0 0 12px;border-bottom:1px solid var(--line)}
+body[data-hub-page=build] #build-quick{grid-column:1;grid-row:-3;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;z-index:40;padding:0 0 12px;border-bottom:1px solid var(--line)}
 body[data-hub-page=build] #build-quick>.build-quick-control{margin:0;border:0;background:var(--card);min-height:44px;padding:0;border-radius:6px;font:13px/1.4 var(--ff-body);color:var(--fg);min-width:0;position:relative}
 body[data-hub-page=build] #build-quick>label.build-quick-control{padding:0 12px}
 #build-quick>label.build-quick-control,#build-quick>button.build-quick-control{display:flex;align-items:center;gap:8px;padding:0 12px}
@@ -41,7 +38,7 @@ body[data-hub-page=build] #build-quick>button.build-quick-control{padding:0 12px
 /* 右侧栏 = 配装结果 + 一键配装（Pen `ZrW9H`／`PA35I` 的紧凑结果侧栏）。
    原来这里是 `main>#col-res{display:none}`：一键配装整块只能从「查看条件」弹窗进，
    关掉弹窗连结果都看不见 ⇒ 用户报的「应用不了」。现在它在页面上直接可见、可点。 */
-body[data-hub-page=build] #build-rail{grid-column:2;grid-row:4;align-self:start;display:flex;flex-direction:column;gap:12px;min-width:0}
+body[data-hub-page=build] #build-rail{grid-column:2;grid-row:-2;align-self:start;display:flex;flex-direction:column;gap:12px;min-width:0}
 body[data-hub-page=build] #build-rail .build-summary{margin:0;padding:16px;border-radius:10px}
 body[data-hub-page=build] #build-rail #col-res{display:flex;flex-direction:column;gap:12px;padding:0;position:static;max-height:none;overflow:visible;align-self:stretch;width:auto;min-width:0}
 /* 结果栏：三格主指标整宽（大数字），其余按两列摊开 —— 360px 宽里 30 项只占 ~15 行，
@@ -54,7 +51,7 @@ body[data-hub-page=build] #build-rail .build-summary .rcell .rlbl{font-size:12px
 body[data-hub-page=build] #build-rail .build-summary .rcell .rnum{font-size:14px;line-height:1.3;word-break:normal}
 body[data-hub-page=build] #build-rail .build-summary .rcell.k .rnum{font-size:21px}
 body[data-hub-page=build] #build-rail .build-summary .result-scope{padding:8px 0 2px}
-body[data-hub-page=build] #col-desk{grid-column:1;grid-row:4;gap:16px;display:flex!important;flex-direction:column!important}
+body[data-hub-page=build] #col-desk{grid-column:1;grid-row:-2;gap:16px;display:flex!important;flex-direction:column!important}
 body[data-hub-page=build] .loadout-weapons>.sec-lbl{display:none}
 body[data-hub-page=build] #col-desk>.loadout-weapons{margin:0;padding:0!important}
 body[data-hub-page=build] .sec-lbl{margin:0 0 8px;font:600 16px/1.4 var(--ff-body);color:var(--fg);border:0}

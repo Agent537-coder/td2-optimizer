@@ -24,6 +24,15 @@ function buildInspectFromUrl(){
     };box.appendChild(button);
   });
 }
+function buildInspectApplied(item){
+  if(!item)return;
+  const url=new URL(location.href),id=url.searchParams.get('inspect');
+  if(!id||(item.mitem!==id&&item.uid!==id))return;
+  url.searchParams.delete('inspect');
+  url.searchParams.delete('kind');
+  history.replaceState(history.state,'',url);
+  document.getElementById('build-inspect')?.remove();
+}
 // Links inside clickable equipment cards must not also open their pickers.
 document.addEventListener('click',e=>{if(e.target.closest('.build-db-link'))e.stopPropagation();},true);
 window.addEventListener('DOMContentLoaded',()=>onLangChange(buildInspectFromUrl));

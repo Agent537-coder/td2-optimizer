@@ -72,7 +72,7 @@ const BP_DEFAULT_EXTRAS={chc:0,chd:0,hsd:0,damage:0,totalDamage:0,amplify:0,relo
    attributes. Eligibility is decided by the caller; mods/talents never pass here.
    The old flattened qmod table mixed several curves for WeaponDamageModBonus. */
 function prototypeAttrValue(code,val,qmod,eligible){
-  if(state.bp&&state.bp.prototype&&code==='SkillPowerFlatBonus')return 1.5;
+  if(eligible&&state.bp?.prototype&&code==='SkillPowerFlatBonus')return 1.5;
   return +val*(eligible?protoRatio(code,qmod):1);
 }
 function protoRatio(code,qmod){return 1.5;}

@@ -17,6 +17,27 @@ async function fixture(){
 const read=(c,code)=>JSON.parse(runInContext(`JSON.stringify((()=>{${code}})())`,c));
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-7*Math.max(1,Math.abs(b)),`${a} != ${b}`);
 
+test('prototype skill cores scale only on eligible equipped gear',async()=>{
+ const c=await fixture();
+ const result=read(c,`
+  const gloves=DB.gear.findIndex(item=>item.mitem==='player_gear_gloves_exotic_01');
+  state.slots=Array(6).fill(null);
+  state.slots[3]=gloves;
+  state.core=Array(6).fill(null);
+  state.affix=Array(6).fill(null);
+  autoFillGear(3);
+  const gear=[null,null,null,gearOf(3),null,null];
+  const measure=()=>({core:collectAttrs(gear[3],3,{}).find(attr=>attr.key==='技能分阶').val,tier:evalBuild(pw,gear,{}).SkillTier});
+  const prototypeOn=measure();
+  const eligible=prototypeAttrValue('SkillPowerFlatBonus',1,1,true);
+  state.bp.prototype=false;
+  return {prototypeOn,prototypeOff:measure(),eligible};
+ `);
+ assert.equal(result.eligible,1.5);
+ assert.deepEqual(result.prototypeOff,{core:1,tier:1});
+ assert.deepEqual(result.prototypeOn,result.prototypeOff);
+});
+
 test('Echo uses independently checked level and PvE/PvP curves without changing the hit matrix',async()=>{
  const c=await fixture();
  for(const [pvp,level,chance] of [[false,1,1.2],[false,5,2],[false,10,3],[true,1,.3],[true,5,.7],[true,10,1.2]]){
