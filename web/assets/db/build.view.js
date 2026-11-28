@@ -178,7 +178,8 @@ function renderWeapons(){  $('#wstrip').innerHTML=W_SLOTS.map((sn,i)=>{
         <div class="wc-stats"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>${esc(L('选择武器','Choose weapon'))}</div></div>`;
     const name=nmTxt(w),slot=L(sn[0],sn[1]);
     const replaceLabel=L('更换武器','Replace weapon')+' · '+name+' · '+slot;
-    const calcLabel=on?L('计算中','In use'):L('计算这把','Calculate');
+    const calcLabel=on?L('计算中','In use'):L('计算','Calculate');
+    const calcAction=on?calcLabel:L('用这把武器计算','Calculate with this weapon');
     /* 武器类型图标（`ui/wt_*.png`，437 把枪 100% 带 `type_icon`）：原本只作 `.wc-mid` 里的
        13% 水印（且 `pen.css:69` 早已 `display:none`），现搬到名字前当前缀（用户 20261030）；
        同一个 `.wc-ti` 元素、两套定位口径都在 pen.css 末尾。`monoIcB` 查 `_meta.mono_icons`（八个 wt_*
@@ -191,7 +192,7 @@ function renderWeapons(){  $('#wstrip').innerHTML=W_SLOTS.map((sn,i)=>{
       <div class="wc-titleline">
         <span class="wc-slotlbl" aria-hidden="true">${slotBadge(i)}</span>
         <button type="button" class="wc-name" data-act="wsl" data-i="${i}" aria-label="${esc(replaceLabel)}" title="${esc(replaceLabel)}">${wti}<span>${esc(name)}</span></button>
-        <button type="button" class="wc-calc" data-act="wactivate" data-i="${i}" aria-current="${on}"${on?' aria-disabled="true"':''} aria-label="${esc(calcLabel+' · '+name+' · '+slot)}">${esc(calcLabel)}</button>
+        <button type="button" class="wc-calc" data-act="wactivate" data-i="${i}" aria-current="${on}"${on?' aria-disabled="true"':''} aria-label="${esc(calcAction+' · '+name+' · '+slot)}"><span>${esc(calcLabel)}</span></button>
       </div>
       <div class="wc-tools"><button type="button" class="wc-remove" data-act="wclear" data-i="${i}" aria-label="${esc(L('卸下武器','Unequip weapon'))}" title="${esc(L('卸下武器','Unequip weapon'))}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
       ${weaponAffixBlock(i,w)}

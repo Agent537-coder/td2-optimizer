@@ -90,8 +90,7 @@ body[data-hub-page=build] .wcard.filled .wc-mod{padding:0;border:0;gap:2px 6px;m
 body[data-hub-page=build] .wcard.filled .wmod-row{background:transparent;border:0;border-radius:4px;min-height:44px;padding:4px 6px}
 /* 武器槽位徽章只标识槽位，计算入口位于武器名称旁。 */
 body[data-hub-page=build] .wcard.filled .wc-slotlbl{position:absolute;left:0;top:0;z-index:2;pointer-events:none}
-body[data-hub-page=build] .wcard.filled .wc-tools{width:28px}
-body[data-hub-page=build] .wcard.filled .wc-tools .wc-remove{width:28px;min-width:28px;height:28px;min-height:28px}
+body[data-hub-page=build] .wcard.filled .wc-tools{width:44px}
 body[data-hub-page=build] .wc-slot-badge{display:block;width:14px;height:28px;object-fit:contain}
 body[data-hub-page=build] .wc-slot-badge.dark{display:none}
 html[data-theme=dark] body[data-hub-page=build] .wc-slot-badge{display:none}
@@ -100,9 +99,11 @@ html[data-theme=dark] body[data-hub-page=build] .wc-slot-badge.dark{display:bloc
    卡片不再按同排最高那张拉伸（副武器短名不再留空）。抬头、名称和卸下按钮保持原位。 */
 @media(min-width:761px){
  body[data-hub-page=build] #wstrip{align-items:stretch}
- body[data-hub-page=build] #wstrip .wcard.filled .wc-body{grid-template-columns:84px minmax(0,1fr) 28px;grid-template-rows:auto 1fr auto auto;min-height:0;height:auto;gap:6px 8px;padding:0 10px 10px;align-items:start}
+ body[data-hub-page=build] .loadout-weapons #wstrip{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+ body[data-hub-page=build] .loadout-weapons #wstrip>.wcard{grid-column:auto}
+ body[data-hub-page=build] #wstrip .wcard.filled .wc-body{grid-template-columns:84px minmax(0,1fr) 44px;grid-template-rows:auto 1fr auto auto;min-height:0;height:auto;gap:6px 8px;padding:0 10px 10px;align-items:start}
  body[data-hub-page=build] .wcard.filled .wc-mid,body[data-hub-page=build] .wcard.filled .wc-affix{align-self:center}
- body[data-hub-page=build] .wcard.filled .wc-tools{grid-area:1/3;align-self:start;justify-self:end;height:28px}
+ body[data-hub-page=build] .wcard.filled .wc-tools{grid-area:1/3;align-self:center;justify-self:end}
  body[data-hub-page=build] .wcard.filled .wc-mid{grid-area:2/1;width:84px;height:56px}
  body[data-hub-page=build] .wcard.filled .wc-mid img.ic{height:52px!important;max-height:52px!important;width:auto!important}
  body[data-hub-page=build] .wcard.filled .wc-affix{grid-area:2/2/3/4;align-self:start;padding-top:0}
@@ -347,7 +348,6 @@ body[data-hub-page=build] #build-conditions-dialog #fold_cond>summary{display:no
  body[data-hub-page=build] #build-rail{display:contents}
  #build-toolbar #build-more-menu{position:static}
  body[data-hub-page=build] #build-quick{grid-template-columns:repeat(5,minmax(0,1fr))}
- body[data-hub-page=build] #wstrip{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(max-width:760px){
  body.mobile-enabled[data-hub-page=build] main{padding:6px 16px 170px;display:block}
@@ -520,13 +520,7 @@ body[data-hub-page=build] #ggrid .build-gear-card .build-gear-attr.core+.build-g
  body[data-hub-page=build] #wstrip .wcard.filled .wc-body{grid-template-columns:90px minmax(0,1fr) 88px}
  body[data-hub-page=build] .wcard.filled .wc-mid{grid-area:2/1/3/2;width:auto!important;height:auto!important;align-self:center;padding:6px!important}
  body[data-hub-page=build] .wcard.filled .wc-mid img.ic{width:100%!important;height:auto!important;max-width:100%;max-height:none}
- /* 卸下按钮（右上角 ×）与左上角 badge 同构：absolute 脱 grid ⇒ 点击域上沿对齐 card 顶（用户
-    20261030：原本 narrow tools top=8 因 wc-body padding-top:8 ⇒ 与 card 顶不齐）；`right:4px` 与右
-    边缘留 4px gap（不紧贴）；`min-width:0!important` 压过 `hub.layout.css` 44px 触控红线把按钮宽度
-    压回 28（原本 44 溢出 tools 容器 12 到卡外）；高度保留 44 触控，SVG 20 居中 ⇒ svg y=12 vs 原本 20，
-    向上靠拢但仍不紧贴。 */
- body[data-hub-page=build] .wcard.filled .wc-tools{position:absolute;right:4px;top:0;z-index:2;width:28px}
- body[data-hub-page=build] .wcard.filled .wc-tools .wc-remove{min-width:0!important}
+ body[data-hub-page=build] .wcard.filled .wc-tools{position:absolute;right:4px;top:8px;z-index:2}
  body[data-hub-page=build] .wcard.filled .wc-affix{grid-area:2/2/3/4}
  body[data-hub-page=build] .wcard.filled .wc-effects{grid-area:3/1/4/4}
  body[data-hub-page=build] .wcard.filled .wc-mod{grid-area:4/1/5/4}
@@ -545,30 +539,31 @@ body[data-hub-page=build] #ggrid .build-gear-card .build-gear-attr.core+.build-g
  body[data-hub-page=build] #wstrip .wcard.filled .wmod-row{padding:6px 6px 6px 4px}
 }
 
-body[data-hub-page=build] .wcard.filled .wc-titleline{grid-area:1/1/2/3;display:flex;flex-flow:row wrap;align-items:center;gap:0 8px;min-width:0;min-height:0;padding:2px 0 2px 24px}
-body[data-hub-page=build] .wcard.filled .wc-titleline .wc-ti{display:block;position:static;width:28px;height:28px;flex:0 0 auto;opacity:1;filter:none;pointer-events:none;object-fit:contain}
+body[data-hub-page=build] .wcard.filled .wc-titleline{grid-area:1/1/2/3;display:flex;flex-flow:row nowrap;align-items:center;gap:4px;min-width:0;min-height:44px;padding:0 0 0 10px}
+body[data-hub-page=build] .wcard.filled .wc-titleline .wc-ti{display:block;position:static;width:22px;height:22px;flex:0 0 auto;opacity:1;filter:none;pointer-events:none;object-fit:contain}
 /* 浅色主题：源图是白线条 ⇒ 必须反色成黑。`layout.css:254` 那条 `.wc-ti` 族规则 (0,4,3) 给的是
    `brightness(0)`（白线 → 全黑块，水印口径），名字前缀不能要 ⇒ 本段 (0,5,1) 直接接管 `filter`，
    light 档再补 `invert(1)`，与 `build.css:65 img.mono` / `layout.css:33` 同口径。 */
 [data-theme=light] body[data-hub-page=build] .wcard.filled .wc-titleline .wc-ti{filter:invert(1)}
 body[data-hub-page=build] .wcard.filled .wc-titleline .wc-name{
- display:flex;align-items:center;gap:4px;flex:1 1 112px;min-width:44px;min-height:44px;padding:0;
+ display:flex;align-items:center;gap:4px;flex:1 1 0;min-width:44px;min-height:44px;padding:0;
  border:0;background:transparent;font-family:var(--ff-body);text-align:left;cursor:var(--cur-hover)
 }
 body[data-hub-page=build] .wcard.filled .wc-name>span{min-width:0}
 body[data-hub-page=build] .wc-calc{
- position:relative;z-index:1;flex:none;min-width:84px;min-height:44px;padding:0 10px;box-sizing:border-box;border:1px solid var(--line);
- border-radius:6px;background:var(--accent-soft);color:var(--fg);font:600 13px/1.35 var(--ff-body);white-space:nowrap;cursor:var(--cur-hover);touch-action:manipulation
+ position:relative;z-index:1;flex:none;min-width:44px;min-height:44px;padding:0;box-sizing:border-box;border:0;
+ border-radius:4px;background:transparent;color:var(--fg);font:600 12px/1.35 var(--ff-body);white-space:nowrap;cursor:var(--cur-hover);touch-action:manipulation
 }
-body[data-hub-page=build] .wc-calc[aria-current=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);cursor:default}
+body[data-hub-page=build] .wc-calc>span{display:inline-block;padding:3px 5px;border:1px solid var(--line);border-radius:4px}
+body[data-hub-page=build] .wc-calc[aria-current=true]{cursor:default}
+body[data-hub-page=build] .wc-calc[aria-current=true]>span{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
 body[data-hub-page=build] .wcard.filled :is(.wc-calc,.wc-name):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media(hover:hover){
  body[data-hub-page=build] .wcard.filled .wc-name:hover>span{text-decoration:underline}
- body[data-hub-page=build] .wc-calc:not([aria-current=true]):hover{border-color:var(--accent)}
+ body[data-hub-page=build] .wc-calc:not([aria-current=true]):hover>span{border-color:var(--accent);color:var(--accent)}
 }
 @media(max-width:760px){
- body[data-hub-page=build] .wcard.filled .wc-titleline{grid-area:1/1/2/4;padding-right:32px}
- body[data-hub-page=build] .wcard.filled .wc-titleline .wc-ti{width:26px;height:26px}
+ body[data-hub-page=build] .wcard.filled .wc-titleline{grid-area:1/1/2/4;padding-right:40px}
 }
 
 /* ── 卡片渐变开关（build.layout.js `paintCardGrad` 写 body[data-hub-cardgrad]，20261102 用户）──
