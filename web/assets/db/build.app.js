@@ -1014,8 +1014,9 @@ function snapshot(){
   o.opt={flow:state.opt.flow||'',target:state.opt.target,wtype:state.opt.wtype,cons:state.opt.cons,lock:state.opt.lock,lockW:state.opt.lockW};
   return o;
 }
-let syncTimer=null;
+let syncTimer=null,buildDraftReady=false;
 function scheduleSync(){
+  if(!buildDraftReady)return;
   if(syncTimer)clearTimeout(syncTimer);
   syncTimer=setTimeout(()=>{syncTimer=null;persistBuildDraft();},350);
 }
@@ -1237,6 +1238,7 @@ async function load(){
   await loadEnemyCoeffs();                          // 官方敌人系数表：缺文件不影响其余计算，只是目标血量/装甲不显示
   if(typeof TD2Calc==='undefined'){document.querySelector('main').innerHTML='<div id="empty">计算引擎未加载（/assets/db/engine.js）</div>';return;}
   restoreSaved();                               // 先落回上一次的配装，再首渲（顺序错了就是「闪一下空页」）
+  buildDraftReady=true;
   try{document.getElementById('attrnames').innerHTML=(TD2Calc.attrDisplayNames?TD2Calc.attrDisplayNames():TD2Calc.attrNames()).map(n=>`<option value="${esc(n)}">`).join('');}catch(e){}
   renderAll();
   buildInspectFromUrl();
