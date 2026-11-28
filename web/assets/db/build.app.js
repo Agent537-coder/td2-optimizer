@@ -518,7 +518,7 @@ function applyLangText(){
       'The '+BP_EXTRA_FIELDS.length+' fields above are manual compensation values; add any extra rows below.');
   $('#twadd').textContent=L('＋ 添加一行','+ Add row');
   /* 页脚：数据源 + 运行时现算的件数（不放任何「我们怎么做的」说明 —— 那些只写在文档里） */
-  $('#foot').textContent=L('Y8S3.1 官方游戏数据 · 非官方配装工具 · 游戏商标与素材版权归 Ubisoft 所有','Official Y8S3.1 game data · Unofficial build tool · Game trademarks and assets belong to Ubisoft');
+  $('#foot').textContent=L('官方游戏数据 · 非官方配装工具 · 游戏商标与素材版权归 Ubisoft 所有','Official game data · Unofficial build tool · Game trademarks and assets belong to Ubisoft');
   $('#hdrt').textContent=L('配装器','Build Planner');
   /* ⚠️ **别再写 `$('#l_dps').textContent` 这类句子**：结果面板改成 `RCELLS` 驱动的 `#r_grid` 之后，
      `#l_dps` / `#l_dpm` / `#l_sdps` 三个静态标签已经不存在了 —— 留着这三行就是
