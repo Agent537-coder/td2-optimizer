@@ -29,3 +29,25 @@ test('base and peak presets actually switch current conditional effects and tier
  const c=await fixture();const r=read(c,`const pools=optPools({}),g=pools.gear.map(p=>p.find(it=>it.kind==='brand')),w=pools.weapons.find(w=>combatWeaponAllowed(w,0)&&!weaponFixedTalent(w));state.slots=g.map(it=>it.raw);state.wslots=[DB.weapons.indexOf(w),null,null];state.wactive=0;state.talents=[TALENTS.findIndex(t=>t.key==='talent_weapon_addle'),-1,-1];combatPreset('base');const base=combatGearRows('talent_weapon_addle');combatPreset('peak');return {base,peak:combatGearRows('talent_weapon_addle')};`);
  assert.deepEqual(r.base,[]);assert.equal(r.peak[0].val,30);
 });
+
+test('Fast Hands estimates critical hits per magazine and honors measured stacks',async()=>{
+ const c=await fixture();const r=read(c,`
+  const key='talent_weapon_critical_hits_increase_reload_speed';
+  const bonus=(Magazine,CHC)=>combatDependentRows(key,{Magazine,CHC,fields:{CriticalHitChance:CHC}})[0]?.val;
+  const automatic=[bonus(12,45),bonus(50,45),bonus(200,60),bonus(12,0)];
+  const perfect=combatDependentRows(key+'_perfect',{Magazine:12,CHC:45,fields:{CriticalHitChance:45}})[0]?.val;
+  state.bp.effects[key]={on:true,stacks:3};
+  const manual=bonus(12,45);
+  state.bp.effects[key].on=false;
+  return {automatic,perfect,manual,off:bonus(12,45)??0,
+    boomerangLimit:combatLimit('talent_rifle_critical_hits_bullets_return')};
+ `);
+ near(r.automatic[0],16.2);
+ near(r.automatic[1],67.5);
+ near(r.automatic[2],120);
+ near(r.automatic[3],0);
+ near(r.perfect,27);
+ near(r.manual,9);
+ near(r.off,0);
+ assert.equal(r.boomerangLimit,null);
+});

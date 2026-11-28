@@ -1,4 +1,5 @@
 var COMBAT_LAST=null;
+const CRIT_RELOAD_TALENT='talent_weapon_critical_hits_increase_reload_speed';
 /* Generated source metadata is shared with the database. Conditions are never inferred from selecting an item. */
 function combatSupport(key){return DB&&DB.combat_audit&&DB.combat_audit.talents[key]||{status:'unsupported',scope:'not_counted'};}
 function combatBlocked(key){return arr(DB&&DB.combat_audit&&DB.combat_audit.blocked).some(k=>key&&key.startsWith(k));}
@@ -10,7 +11,7 @@ function combatEquippedModifier(m,gear){
 }
 function combatLimit(key,gear){
  const e=gtalEntry(key),t=TALENT_BY_KEY[key];if(!e||!t)return null;
- let limit=null;for(const r of arr(e.rows)){if(r.mulEnds){limit=gtalVal(t,!!state.bp.pvp,r.mulEnds);if(r.limitDivEnds){const divisor=gtalVal(t,!!state.bp.pvp,r.limitDivEnds);if(!(divisor>0)||limit==null)return null;limit=Math.floor(limit/divisor);}if(r.stackSlots&&limit!=null)limit*=r.stackSlots;break;}if(r.mul!=null){limit=r.mul;break;}}
+ let limit=null;for(const r of arr(e.rows)){if(r.mulEnds&&!r.scaleBy){limit=gtalVal(t,!!state.bp.pvp,r.mulEnds);if(r.limitDivEnds){const divisor=gtalVal(t,!!state.bp.pvp,r.limitDivEnds);if(!(divisor>0)||limit==null)return null;limit=Math.floor(limit/divisor);}if(r.stackSlots&&limit!=null)limit*=r.stackSlots;break;}if(r.mul!=null){limit=r.mul;break;}}
  if(limit!=null)limit=Math.max(0,limit+(e.limitOffset||0));
  for(const m of arr(e.limitAdd)){const v=combatEquippedModifier(m,gear);if(v==null)return null;limit+=v;}
  return limit;
@@ -294,7 +295,8 @@ function combatDistanceAllowed(rule,t,saved){
 }
 function combatGearRows(key,gear,weapon,opt){
  if(combatBlocked(key)||!combatEnabled(key))return [];
- const entry=gtalEntry(key),t=TALENT_BY_KEY[key];if(!entry||entry.tier||!t)return [];
+ const entry=gtalEntry(key),t=TALENT_BY_KEY[key];
+ if(!entry||entry.tier||!t||entry.k===CRIT_RELOAD_TALENT)return [];
  if(arr(entry.rows).some(r=>r.mulEnds&&gtalVal(t,!!state.bp.pvp,r.mulEnds)==null))return [];
  const limit=combatLimit(key,gear),saved=state.bp.effects&&state.bp.effects[key];
  if(!combatDistanceAllowed(entry,t,saved))return [];
@@ -353,6 +355,11 @@ function combatStatusText(key){
  if(e&&arr(e.rows).some(r=>r.color)){if(!combatEnabled(key))return L('条件关闭','Condition off');return combatGearRows(key).length?L('按已选颜色计入','Counted from selected colors'):L('未选择对应颜色 · 未计入','No matching colors selected · not counted');}
  if(e&&(e.rows?.length||e.cycle)){
   if(!combatEnabled(key))return L('条件关闭','Condition off');
+  if(e.k===CRIT_RELOAD_TALENT){
+   const stacks=state.bp.effects?.[key]?.stacks;
+   return stacks==null?L('按每匣预期暴击计入','Uses expected critical hits per magazine')
+     :L('手动层数','Manual stacks')+' · '+stacks;
+  }
   const rws=combatVisibleRows(key);
   if(rws.length&&!combatRowsFirearm(rws))return L('只计入其他统计栏 · 不改枪械数字','Other panels only · firearm numbers unchanged');
   /* 折算口径必须**写出来**：满值 / 半程 ×N / 不计入。
@@ -401,7 +408,14 @@ function combatPreset(mode){
  for(const fam of talTierInPlay())state.bp.tiers[fam.id]=mode==='peak'?talTierDefault(fam,talTierRows(fam,!!state.bp.pvp)):'off';
  state.bp.augmentEffects={};
  for(const a of combatAugmentSources(state.slots.map((_,i)=>gearOf(i)),state.wactive))if(combatAugmentModeled(a.key))state.bp.augmentEffects[a.key]=mode==='peak';
- for(const x of combatInPlay()){const e=gtalEntry(x.key);if(!e||combatBlocked(x.key)||combatPassive(x.key))continue;state.bp.condTier[x.key]=mode==='peak'?'full':'off';state.bp.effects[x.key]={on:mode==='peak',stacks:mode==='peak'?(combatLimit(x.key)??0):0};if(e.input)state.bp.effects[x.key].amount=mode==='peak'?(e.input.key==='distance'?(previous[x.key]?.amount??10):e.input.max):0;}
+ for(const {key} of combatInPlay()){
+  const e=gtalEntry(key);if(!e||combatBlocked(key)||combatPassive(key))continue;
+  const peak=mode==='peak',effect={on:peak};
+  state.bp.condTier[key]=peak?'full':'off';
+  if(e.k!==CRIT_RELOAD_TALENT)effect.stacks=peak?(combatLimit(key)??0):0;
+  if(e.input)effect.amount=peak?(e.input.key==='distance'?(previous[key]?.amount??10):e.input.max):0;
+  state.bp.effects[key]=effect;
+ }
  state.bp.combatPreset=mode;state.opt.res=null;renderAll();
 }
 function combatRangeText(t){
@@ -438,10 +452,16 @@ function renderCombatAudit(){
     [['off',L('不计入','Off')],['half',L('半程','Half')],['full',L('满值','Full')]].map(([v,zh])=>`<option value="${v}"${optCondTier(x.key)===v?' selected':''}>${esc(zh)}</option>`).join('')
     +`</select><span>×${Math.round(optCondFactor(x.key)*100)/100}</span></label>`
   :'';
- const currentStacks=state.bp.effects?.[x.key]?.stacks,stackDefault=combatEnabled(x.key)?lim:0,stack=supported&&lim!=null?`<label>${esc(e.counterLabel?L(...e.counterLabel):L('层数','Stacks'))}<input type="number" min="0" max="${lim}" step="1" data-combat-stack="${esc(x.key)}" value="${Math.min(lim,Math.max(0,Number.isFinite(+currentStacks)?+currentStacks:stackDefault))}"><span>/ ${lim}</span></label>`:'';
+ const critReload=e?.k===CRIT_RELOAD_TALENT,currentStacks=state.bp.effects?.[x.key]?.stacks;
+ const stackDefault=combatEnabled(x.key)?lim:0;
+ const stackValue=critReload
+   ? combatReloadCritStacks(x.key,lim,combatEnabled(x.key)?COMBAT_LAST:null)
+   : Math.min(lim,Math.max(0,Number.isFinite(+currentStacks)?+currentStacks:stackDefault));
+ const stack=supported&&lim!=null?`<label>${esc(e.counterLabel?L(...e.counterLabel):L('层数','Stacks'))}<input type="number" min="0" max="${lim}" step="${critReload?'any':'1'}" data-combat-stack="${esc(x.key)}" value="${Math.round(stackValue*100)/100}"><span>/ ${lim}</span></label>`:'';
+ const note=critReload?L('可填实测层数，清空恢复自动估算。','Enter measured stacks or clear the field for the automatic estimate.'):(e?.note?L(...e.note):'');
  const ranges=combatRangeText(t).map(line=>'<span>'+esc(line)+'</span>').join('');
   const amount=supported&&e.input?`<label>${esc(L(...e.input.label))}<input type="number" min="0" max="${e.input.max}" step="${e.input.step}" data-combat-amount="${esc(x.key)}" value="${Math.max(0,Math.min(e.input.max,+state.bp.effects?.[x.key]?.amount||0))}"></label>`:'';
- return `<div class="combat-effect"><b>${t?talIcon(t,'tic tic-s'):''}${esc(t?nmTxt(t):x.key)}</b><span>${esc(x.label)} · ${esc(combatStatusText(x.key))}</span>${control}${covCtl}${stack}${amount}${ranges?`<div class="tal-params">${ranges}</div>`:''}${((talentParamLines(t,!!state.bp.pvp)||[]).map(line=>'<span>'+esc(line)+'</span>').join('')?('<div class="tal-params">'+(talentParamLines(t,!!state.bp.pvp)||[]).map(line=>'<span>'+esc(line)+'</span>').join('')+'</div>'):'')}${e?.note?`<p class="hint">${esc(L(...e.note))}</p>`:''}<details><summary>${esc(L('触发说明','Trigger details'))}</summary><p>${esc(t?talentDescPlain(t,!!state.bp.pvp):'')}</p><a class="build-db-link" href="/db?cat=talents&id=${encodeURIComponent(t?.uid||x.key)}" target="_blank" rel="noopener">${esc(L('查看天赋','View talent'))}</a></details></div>`;
+ return `<div class="combat-effect"><b>${t?talIcon(t,'tic tic-s'):''}${esc(t?nmTxt(t):x.key)}</b><span>${esc(x.label)} · ${esc(combatStatusText(x.key))}</span>${control}${covCtl}${stack}${amount}${ranges?`<div class="tal-params">${ranges}</div>`:''}${((talentParamLines(t,!!state.bp.pvp)||[]).map(line=>'<span>'+esc(line)+'</span>').join('')?('<div class="tal-params">'+(talentParamLines(t,!!state.bp.pvp)||[]).map(line=>'<span>'+esc(line)+'</span>').join('')+'</div>'):'')}${note?`<p class="hint">${esc(note)}</p>`:''}<details><summary>${esc(L('触发说明','Trigger details'))}</summary><p>${esc(t?talentDescPlain(t,!!state.bp.pvp):'')}</p><a class="build-db-link" href="/db?cat=talents&id=${encodeURIComponent(t?.uid||x.key)}" target="_blank" rel="noopener">${esc(L('查看天赋','View talent'))}</a></details></div>`;
  }).join('');
  box.innerHTML=`<summary>${esc(L('效果与触发条件','Effects & conditions'))} · ${list.length}</summary><div class="combat-presets"><button type="button" data-combat-preset="base">${esc(L('基础对照','Baseline'))}</button><button type="button" data-combat-preset="peak">${esc(L('已支持效果满层','Supported effects at max'))}</button></div><p class="hint">${esc(L('只计算已支持的数值部分。普通条件天赋默认按满值（满 buff 那一枪）计，便于和游戏里的单发/爆头对上；要看保守的持续估计，把对应天赋的「折算」改成半程或不计入。技能伤害及未支持机制不含在输出中。','Only supported numeric components are counted. Ordinary conditional talents default to the full-value shot so they match the in-game numbers; switch the coverage of that talent to half or off for a conservative estimate. Skill damage and unsupported mechanics are excluded.'))}</p>${combatAugmentSummaryHtml()}${rows||esc(L('选择装备后显示相关效果','Equip items to see effects'))}${COMBAT_LAST?.ignoredAttrs?.length?`<p class="hint">${esc(L('尚未计算的属性：','Unmodeled attributes: ')+COMBAT_LAST.ignoredAttrs.join(' · '))}</p>`:''}`;
  box.open=open;
@@ -453,8 +473,11 @@ document.addEventListener('change',e=>{
  /* 折算档：只改 `state.bp.condTier`（off / half / full），与搜索、交付重算读同一份。 */
  if(e.target.dataset.combatCov){state.bp.condTier=state.bp.condTier||{};state.bp.condTier[e.target.dataset.combatCov]=e.target.value;state.opt.res=null;renderAll();return;}
  const t=e.target,key=t.dataset.combatKey||t.dataset.combatStack||t.dataset.combatAmount;if(!key)return;
- state.bp.effects=state.bp.effects||{};const v=state.bp.effects[key]||{on:combatEnabled(key),stacks:combatLimit(key)??0};
- if(t.dataset.combatKey)v.on=t.checked;else if(t.dataset.combatAmount)v.amount=Math.max(0,Math.min(gtalEntry(key)?.input?.max||0,+t.value||0));else v.stacks=Math.min(combatLimit(key)||0,Math.max(0,Math.floor(+t.value||0)));
+ state.bp.effects=state.bp.effects||{};const v=state.bp.effects[key]||{on:combatEnabled(key)};
+ if(t.dataset.combatKey)v.on=t.checked;
+ else if(t.dataset.combatAmount)v.amount=Math.max(0,Math.min(gtalEntry(key)?.input?.max||0,+t.value||0));
+ else if(t.value===''&&gtalEntry(key)?.k===CRIT_RELOAD_TALENT)delete v.stacks;
+ else v.stacks=Math.min(combatLimit(key)||0,Math.max(0,Math.floor(+t.value||0)));
  state.bp.effects[key]=v;state.bp.combatPreset='custom';state.opt.res=null;renderAll();
 });
 document.addEventListener('click',e=>{
@@ -491,10 +514,22 @@ function combatDependentRowsFor(keys,result){
  arr(keys).forEach(key=>out.push(...combatDependentRows(key,result)));
  return out;
 }
+function combatReloadCritStacks(key,limit,result){
+ const saved=state.bp.effects?.[key]?.stacks;
+ const expected=result?result.Magazine*result.CHC/100:0;
+ return Math.min(limit,Math.max(0,saved!=null&&Number.isFinite(+saved)?Math.floor(+saved):expected));
+}
 function combatDependentRows(key,result){
  if(!combatEnabled(key)||combatBlocked(key)||!result||!result.fields)return [];
- const talent=TALENT_BY_KEY[key],rows=[];
- for(const r of arr(gtalEntry(key)?.rows)){
+ const talent=TALENT_BY_KEY[key],entry=gtalEntry(key),rows=[];
+ if(entry?.k===CRIT_RELOAD_TALENT){
+  const rule=entry.rows?.[0],limit=combatLimit(key);
+  const bonus=rule?gtalVal(talent,!!state.bp.pvp,rule.ends):null;
+  if(bonus==null||limit==null)return [];
+  const stacks=combatReloadCritStacks(key,limit,result);
+  return [{name:rule.f,val:bonus*stacks*optCondFactor(key),unit:''}];
+ }
+ for(const r of arr(entry?.rows)){
   if(!r.scaleBy)continue;
   const value=gtalVal(talent,!!state.bp.pvp,r.ends),factor=combatFieldFactor(r.scaleBy,result.fields);
   if(value==null||factor==null)return [];
