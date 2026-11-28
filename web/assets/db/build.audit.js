@@ -458,7 +458,12 @@ function renderCombatAudit(){
    ? combatReloadCritStacks(x.key,lim,combatEnabled(x.key)?COMBAT_LAST:null)
    : Math.min(lim,Math.max(0,Number.isFinite(+currentStacks)?+currentStacks:stackDefault));
  const stack=supported&&lim!=null?`<label>${esc(e.counterLabel?L(...e.counterLabel):L('层数','Stacks'))}<input type="number" min="0" max="${lim}" step="${critReload?'any':'1'}" data-combat-stack="${esc(x.key)}" value="${Math.round(stackValue*100)/100}"><span>/ ${lim}</span></label>`:'';
- const note=critReload?L('可填实测层数，清空恢复自动估算。','Enter measured stacks or clear the field for the automatic estimate.'):(e?.note?L(...e.note):'');
+ const nextShotBonus=x.key==='talent_rifle_critical_hits_bullets_return_perfect'
+   ? gtalVal(t,!!state.bp.pvp,'TalentBoomerangBonusDamageModFinal') : null;
+ let note=e?.note?L(...e.note):'';
+ if(critReload)note=L('可填实测层数，清空恢复自动估算。','Enter measured stacks or clear the field for the automatic estimate.');
+ if(nextShotBonus!=null)note=L('官方数值为回弹后下一发伤害 +'+nextShotBonus+'%。面板显示期望伤害，实际以游戏内为准。',
+   'The official bonus is +'+nextShotBonus+'% damage on the next shot after a round is returned. The panel shows expected damage. Check actual damage in game.');
  const ranges=combatRangeText(t).map(line=>'<span>'+esc(line)+'</span>').join('');
   const amount=supported&&e.input?`<label>${esc(L(...e.input.label))}<input type="number" min="0" max="${e.input.max}" step="${e.input.step}" data-combat-amount="${esc(x.key)}" value="${Math.max(0,Math.min(e.input.max,+state.bp.effects?.[x.key]?.amount||0))}"></label>`:'';
  return `<div class="combat-effect"><b>${t?talIcon(t,'tic tic-s'):''}${esc(t?nmTxt(t):x.key)}</b><span>${esc(x.label)} · ${esc(combatStatusText(x.key))}</span>${control}${covCtl}${stack}${amount}${ranges?`<div class="tal-params">${ranges}</div>`:''}${((talentParamLines(t,!!state.bp.pvp)||[]).map(line=>'<span>'+esc(line)+'</span>').join('')?('<div class="tal-params">'+(talentParamLines(t,!!state.bp.pvp)||[]).map(line=>'<span>'+esc(line)+'</span>').join('')+'</div>'):'')}${note?`<p class="hint">${esc(note)}</p>`:''}<details><summary>${esc(L('触发说明','Trigger details'))}</summary><p>${esc(t?talentDescPlain(t,!!state.bp.pvp):'')}</p><a class="build-db-link" href="/db?cat=talents&id=${encodeURIComponent(t?.uid||x.key)}" target="_blank" rel="noopener">${esc(L('查看天赋','View talent'))}</a></details></div>`;
