@@ -107,7 +107,7 @@ function talIcon(t,cls){
    ① 官方逐把给的插槽数不等（1–4），原来四槽恒画 ⇒ 霰弹枪 / 1886 上多出根本不存在的槽；
    ② 它只显示官方**默认**安装位名，用户永远改不了，而 `DB.mods` 里 379 件配件一直没进过引擎。
    现在每槽一行：图标 + 槽名 + 当前那件（+ 它的属性值）；可换的槽点开官方候选，固定件标「固定」。
-   ⚠️ 图标直接借 `WATT` 的官方 `weaponmod1..4.png`（原来是按槽位画的一排通用图，正好一一对应）。 */
+   已装备的配件使用官方物品图，空槽沿用类型图标。 */
 function wmodBlock(w,weaponSlot){
   const rows=wmModel(w,weaponSlot);
   const body=WATT.map(meta=>{
@@ -115,8 +115,8 @@ function wmodBlock(w,weaponSlot){
     if(!sm)return `<div class="wmod-row unavailable" aria-label="${esc(wmSlotLbl(meta[0])+' · '+L('无插槽','No slot'))}"><span class="wmod-ic">${iconImg(meta[1],'wmic')}</span><span class="wmod-k">${esc(wmSlotLbl(meta[0]))}</span><span class="wmod-a">${esc(L('无','None'))}</span></div>`;
     /* 路径原来是 `/assets/img/`（该目录没有这批图 ⇒ 恒 404、槽位图标从不显示）；
        且白线条图在浅色主题下要反色 ⇒ 走 iconImg 查表。 */
-    const ic=meta[1]?iconImg(meta[1],'wmic'):'';
     const shown=wmShown(w,sm.code,weaponSlot);
+    const ic=iconImg(shown?.mod?.icon||meta[1],'wmic');
     if(sm.hasFixed){
       const m=shown&&shown.mod;
       const vals=m?wmAttrRows(m):[];
@@ -1296,30 +1296,25 @@ function renderDlgList(){
     }).join('');
     box.innerHTML=h||`<div class="pk-empty">${esc(L('无匹配','No match'))}</div>`;
   }else if(d.kind==='wm'){
-    /* 该枪该槽的候选配件（口径全在 `build.mods.js`：官方 `weapons[].slots` + 武器级 `slot_tags`
-       与配件 `tags` 的特征词元判定；`fixed_mods` 预装件占用的槽不开候选）。
-       ⚠️ 库里**没有**「武器×可装件」的精确真值表（官方只给单向的 190 条 `myPreattachedMods`），
-          官方 `slot_tags` 只能给**候选超集**（对那 190 条召回 189）⇒ 卡面按「可选」呈现，
-          不声称穷尽；带属性的件才列（379 件里 184 件有属性，其余是官方模板件、选中一个数都不动）。
-       每件配件的属性行只有 1 条（实测最大 1），所以直接列出来，不做「还有 N 条」。 */
     const w=arr(DB.weapons)[state.wslots[d.slot]];
     const all=wmCands(w,d.wslot);
     const rows=all.map(i=>[arr(DB.mods)[i],i]).filter(([m])=>!q||((buildModLabel(m))+' '+(m.en||'')+' '+(m.desc_zh||'')).toLowerCase().includes(q));
     DLG_ROWS=rows;
     const cur=(state.wmods&&state.wmods[d.slot])?state.wmods[d.slot][d.wslot]:null;
     let h=rows.map(([m,i],row)=>{
-      const a=wmAttrRows(m)[0];
-      /* 行名用官方显示名 `a.name`，不用归一键 `a.key`：`attrKey()` 已把单位折进键里，
-      再拼一次 `a.unit` 就印成「装弹速度% +14%」（实测该弹窗 17 件候选每行都这样、title 同）。 */
-      const av=a?`${esc(a.name||a.key)} ${a.val>=0?'+':''}${fmtN(a.val)}${esc(a.unit||'')}`:esc(L('不改变数值','no numbers'));
-      const mic=wmICON[d.wslot]?`<img loading="lazy" decoding="async" src="${dbIcon('/assets/db/img/'+wmICON[d.wslot])}" alt="" onerror="this.remove()">`:'';
-      return `<div class="sTile mTile${cur===i?' on':''}" data-act="pickwm" data-row="${row}" tabindex="0" role="button" aria-pressed="${cur===i?'true':'false'}" title="${esc(buildModLabel(m)+' '+(a?(a.name||a.key)+' '+(a.val>=0?'+':'')+fmtN(a.val):''))}">${mic}`
+      const attrs=wmAttrRows(m);
+      const av=attrs.map(a=>L(a.name||a.key,a.en||a.name||a.key)+' '+(a.val>=0?'+':'')+fmtN(a.val)+a.unit).join(' · ');
+      const mic=iconImg(m.icon||wmICON[d.wslot],'wmic');
+      const spec=m.required_specialization;
+      const description=L(m.desc_zh||m.desc_en||'',m.desc_en||m.desc_zh||'');
+      return `<div class="sTile mTile${cur===i?' on':''}" data-act="pickwm" data-row="${row}" tabindex="0" role="button" aria-pressed="${cur===i?'true':'false'}">${mic}`
         +`<div style="min-width:0"><div class="wname" style="font-size:11.5px">${esc(buildModLabel(m))}</div>`
-        +`<span class="wmod-a${a?'':' dim'}">${av}</span>`
-        +`${m.desc_zh?`<div class="mdesc">${esc(m.desc_zh)}</div>`:''}</div></div>`;
+        +`<span class="wmod-a${attrs.length?'':' dim'}">${esc(av||L('无数值加成','No stat bonus'))}</span>`
+        +`${spec?`<div class="mdesc">${esc(L(spec.zh+'专长','Requires '+spec.en))}</div>`:''}`
+        +`${description?`<div class="mdesc">${esc(description)}</div>`:''}</div></div>`;
     }).join('');
     if(!all.length)h=`<div class="pk-empty">${esc(L('该枪这一槽没有可换的配件','No replaceable mod for this slot'))}</div>`;
-    box.innerHTML=`<div class="dlg-grid mgrid">${h}</div><div class="pk-empty">${esc(L('按官方安装位标签匹配，共 '+all.length+' 件','socket-tag matches: '+all.length))}</div>`;
+    box.innerHTML=`<div class="dlg-grid mgrid">${h}</div><div class="pk-empty">${esc(L('共 '+all.length+' 件配件',all.length+' compatible attachments'))}</div>`;
   }else if(d.kind==='m'){
     const cur=state.gmods[d.slot];
     const ms=(GMODS||[]).map((m,i)=>[m,i]).filter(([m])=>!q||((buildModLabel(m))+' '+(m.en||'')+' '+(m.desc_zh||'')).toLowerCase().includes(q));

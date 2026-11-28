@@ -44,7 +44,7 @@ function wmIndex(){
   if(WM_BY_SLOT)return WM_BY_SLOT;
   WM_BY_SLOT={};
   arr(DB.mods).forEach((m,i)=>{
-    if(!m)return;
+    if(!m||m.not_in_game)return;
     const s=m.slot;
     if(!s)return;
     (WM_BY_SLOT[s]=WM_BY_SLOT[s]||[]).push(i);
@@ -100,33 +100,21 @@ function wmFixed(w,slot){
   const raw=wmRaw(w);if(!raw)return null;
   return arr(raw.fixed_mods).filter(f=>f&&f.slot===slot)[0]||null;
 }
-/* 该枪该槽可选的配件下标（**只碰官方标签命中件**，不额外按「有没有属性」过滤）。
-   ⚠️ 为什么不过滤掉「属性为空的件」（本轮第一版就错在这，真机一量 714 个槽空掉）：
-      实测带属性的**普通**件每槽只有 optics 15 / muzzle 13 / underbarrel 2 / magazine 14 件
-      （385 件带属性里 349 件是奇特预装件）⇒ 按「带属性」过滤后握把只剩 49/368 把枪有候选、
-      弹匣 119/404，**大部分枪的槽直接空掉**；按官方标签取则是 368/368、404/404 全覆盖
-      （实测 1477 个 (枪,槽) 里只有 2 个真无解：牛椋鸟 / 天蝎座的枪口）。
-      所以候选**按官方标签给全**，行上如实标「不改变数值」（`wmHasValue`），由用户自己看。
-   固定件占用的槽返回空数组（不可换）。 */
+/* The catalogue supplies the fitting mods. The active specialization determines which are usable. */
 function wmCands(w,slot){
   if(wmFixed(w,slot))return [];
-  const raw=wmRaw(w), compat=DB.weapon_mod_compat||{};
-  const exact=raw&&compat[raw.mitem||raw.uid];
-  if(exact&&Array.isArray(exact[slot])){
-    const wanted={};exact[slot].forEach(n=>{wanted[n]=1;});
-    return (wmIndex()[slot]||[]).filter(i=>{const m=arr(DB.mods)[i];return m&&!m.exotic&&wanted[m.name];});
-  }
-  const allowed=wmAllowed(w,slot);
-  if(!allowed.length)return [];                      // 官方没给标签 ⇒ 不知道能装什么 ⇒ 不给候选，不猜
-  const feat=allowed.filter(t=>!wmIsBaseTag(slot,t)); // 去掉泛用基底词元；全落空 ⇒ 只剩泛用词 ⇒ 无候选
-  if(!feat.length)return [];
-  return (wmIndex()[slot]||[]).filter(i=>{
-    const m=arr(DB.mods)[i];
-    if(!m)return false;
-    if(m.exotic)return false;                        // 奇特配件是某把奇特枪的预装件，不该让别的枪挑
-    const tags=wmTags(m);
-    return tags.some(t=>feat.indexOf(t)>=0);         // 至少一个词元落在该枪该槽的允许集里
+  const raw=wmRaw(w);
+  const exact=raw&&DB.weapon_mod_compat?.[raw.mitem||raw.uid]?.[slot];
+  const candidates=(wmIndex()[slot]||[]).filter(i=>{
+    const m=DB.mods[i];
+    return !m.exotic&&(!m.required_specialization||m.required_specialization.id===state.bp.spec);
   });
+  if(Array.isArray(exact)){
+    const wanted=new Set(exact);
+    return candidates.filter(i=>wanted.has(DB.mods[i].name));
+  }
+  const allowed=wmAllowed(w,slot).filter(t=>!wmIsBaseTag(slot,t));
+  return candidates.filter(i=>wmTags(DB.mods[i]).some(t=>allowed.includes(t)));
 }
 /* 这件配件装上去会不会动数值（库里 184/379 件带 `attrs`，其余是官方模板 / 纯外观件）。
    行上据此标「不改变数值」——**不隐藏**（理由见 `wmCands`），也不假装它有属性。 */
@@ -182,7 +170,7 @@ function wmActive(w,weaponSlot){
 function wmAttrRows(m){
   return arr(m&&m.attrs).filter(a=>a&&(a.name||a.en)).map(a=>{
     const nm=a.name||a.en;
-    return {name:nm,key:attrKey(nm,a.unit),val:+(a.val!=null?a.val:0),unit:a.unit||''};
+    return {name:nm,en:a.en||nm,key:attrKey(nm,a.unit),val:+(a.val!=null?a.val:0),unit:a.unit||''};
   });
 }
 /* 喂进引擎的 `picks.mods` 行。名字口径与提示词完全一致：`name` 归一、`unit` 空串。 */

@@ -712,6 +712,9 @@ document.addEventListener('click',e=>{
     /* 战斗参数：专精 / 专长 15% / 装甲目标设置（都是「选中态」单选或开关，值原样进 engine 的 params.bp） */
     case 'bpspec':{
       state.bp.spec=el.dataset.k||'';
+      const mods=applySavedWmods(state.wmods);
+      state.wmods=mods.bags;
+      if(mods.dropped)buildShareNotice(L('已卸下需要其他专长的配件。','Removed attachments that require a different specialization.'));
       /* 节点树按专长分片取 ⇒ 换专长要先把它那份取回来再重渲（`buildSpecRows()` 在 recalc 里同步要 nodes）。
          已加载过时 `buildSpecEnsure()` 立刻 resolve，不产生额外请求。 */
       if(typeof buildSpecEnsure==='function'){buildSpecEnsure(state.bp.spec).then(()=>renderAll());return;}
@@ -1109,9 +1112,9 @@ function applySaved(raw,{allowEmpty=false}={}){
   /* 武器配件：逐键校验后落地（原来整包 `state.wmods=raw.wmods` 一个字都不验 ⇒ 资料库重烘后
      越界/串槽的下标被 `wmCands` 静默判空，用户看不出配件已经变了）。没有配件也落成三个空位，
      不给「载入别人的配装却留着自己那身枪口配件」留口子。 */
+  if(raw.bp&&typeof raw.bp==='object')Object.assign(state.bp,raw.bp);
   const wm=applySavedWmods(Array.isArray(raw.wmods)&&raw.wmods.length===3?raw.wmods:null);
   state.wmods=wm.bags;SAVE_ISSUES.wmods=wm.dropped;
-  if(raw.bp&&typeof raw.bp==='object')Object.assign(state.bp,raw.bp);
   /* 场景假设只认 `OPT_SCENE_PROFILES` 里的 id；旧存档没有这一项 → 保持默认 `pve_solo`。
      档位表必须是对象，避免被旧包里的字符串/数组污染后静默失效。 */
   if(!Object.prototype.hasOwnProperty.call(OPT_SCENE_PROFILES,state.bp.scene))state.bp.scene='pve_solo';

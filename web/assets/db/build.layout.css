@@ -249,7 +249,7 @@ body[data-hub-page=build] .prototype-effect{grid-area:effect;color:var(--mut);fo
 /* Semantic glyph roles cover raw <img> paths too: brand/set walls, weapon
    attachments in cards and pickers, talent and empty-slot/type symbols.
    Do not target generic .gic/.ic: named/exotic tiles contain colored item art. */
-[data-theme=light] body[data-hub-page=build] :is(.tic,.build-spec-icon.mono,.wc-placeholder,.wc-ti,.wmic,.wc-att img,.gtile.tb .gic,.gtile.ts .gic,.mTile>img[src*="/weaponmod"]){filter:brightness(0);opacity:1;background:transparent}
+[data-theme=light] body[data-hub-page=build] :is(.tic,.build-spec-icon.mono,.wc-placeholder,.wc-ti,.wmic:not([src*="/weaponmod/"]),.wc-att img,.gtile.tb .gic,.gtile.ts .gic,.mTile>img[src*="/weaponmod"]:not([src*="/weaponmod/"])){filter:brightness(0);opacity:1;background:transparent}
 [data-theme=light] body[data-hub-page=build] :is(.skill-preview-head,.skill-var,.skill-cats,.scard) img{filter:brightness(0);opacity:1;background:transparent}
 body[data-hub-page=build] :is(.wc-titleline,.gc-titleline) .tic{width:22px;height:22px;flex:0 0 22px}
 body[data-hub-page=build] .taltx.na{opacity:1;color:var(--fg)}
