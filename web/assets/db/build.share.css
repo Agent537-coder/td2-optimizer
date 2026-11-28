@@ -40,11 +40,11 @@ body[data-hub-page=build] .build-share-sheet #ggrid{grid-template-columns:repeat
 .build-account-dialog label{display:grid;gap:8px;font-size:14px}
 .build-account-dialog input{box-sizing:border-box;width:100%;min-height:44px;font-size:16px;padding:10px;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:6px}
 .build-account-dialog p{font-size:14px;line-height:1.6;color:var(--mut);margin:0}
-.build-account-dialog section{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;border-top:1px solid var(--line);padding:16px 0}
-.build-account-dialog section>strong{overflow-wrap:anywhere;font-size:16px}
-.build-account-dialog section>time{grid-column:1/-1;color:var(--mut);font-size:13px}
-.build-account-dialog section>details{grid-column:1/-1}
-.build-account-dialog section>button{justify-self:start}
+.build-account-dialog>section{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;border-top:1px solid var(--line);padding:16px 0}
+.build-account-dialog>section>strong{overflow-wrap:anywhere;font-size:16px}
+.build-account-dialog>section>time{grid-column:1/-1;color:var(--mut);font-size:13px}
+.build-account-dialog>section>details{grid-column:1/-1}
+.build-account-dialog>section>button{justify-self:start}
 .build-record-preview{display:grid;gap:12px;padding:8px 0}
 
 /* ── 导出前选「用哪把武器计算」（build.share.js `buildSharePickWeapon`）──────────────────
