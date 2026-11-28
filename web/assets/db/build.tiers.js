@@ -270,7 +270,6 @@ function talTierAttrName(fam,suf){
   if(fam.id==='acesandeights'&&suf==='value')return 'TotalWeaponDamage';
   /* 疯狂（轻机枪）：空仓换弹后每 N 发 1 层，每层 +3% 武器伤害 / +3% 射速（官方 P0/P1）。
      层数由 `perStack` 乘上去，字段用「武器伤害」平铺区，不是总武器伤害乘区。 */
-  /* 迷惑（动荡护膝）：把对一名敌人的武器伤害转 50% 给附近另一名 ⇒ 按「转移目标数」合计进总武器伤害乘区。 */
   /* 多才多艺 / 完美多变：换枪后按「枪型 × 距离」给**武器伤害**（平铺区，不是总武器伤害乘区）。 */
   if(fam.id==='versatile'&&suf.indexOf('range_damage_increase')>=0)return 'AllWeaponDamage';
   /* 无人能挡的力量 / 完美版：击杀后按层数增加**总武器伤害**（官方文案「增加 {0}% 的总武器伤害」）。 */

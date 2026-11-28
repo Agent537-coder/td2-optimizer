@@ -78,3 +78,19 @@ test('Turmoil does not turn a damage transfer into single-target damage', async 
   `,context);
   for(const row of JSON.parse(result))assert.equal(row.transfer,row.off);
 });
+
+test('an explicitly selected encounter condition starts off and can be toggled', async () => {
+  const context=await fixture();
+  const json=runInContext(`
+    const rule=gtalRules().find(r=>r.rows?.length&&TALENT_BY_KEY[r.k]&&!combatBlocked(r.k));
+    const t=TALENT_BY_KEY[rule.k];
+    rule.defaultOff=true;
+    state.bp.effects={};
+    const initial=combatEnabled(t.key);
+    state.bp.effects[t.key]={on:true};
+    const selected=combatEnabled(t.key);
+    state.bp.effects[t.key]={on:false};
+    JSON.stringify({initial,selected,clear:combatEnabled(t.key)});
+  `,context);
+  assert.deepEqual(JSON.parse(json),{initial:false,selected:true,clear:false});
+});

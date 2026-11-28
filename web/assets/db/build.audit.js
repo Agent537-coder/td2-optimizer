@@ -253,7 +253,8 @@ function combatEnabled(key){
      否则会出现「评分的那套 ≠ 交出来的那套」（2026-10-23 bullet 自证变红就是这个）。
      常驻天赋仍按页面开关；optPeak 期间一律开。 */
   const saved=state.bp.effects&&state.bp.effects[key];
-  if(!state.bp.optPeak&&saved?.on===false)return false;
+  const requiresSelection=gtalEntry(key)?.defaultOff;
+  if(!state.bp.optPeak&&(saved?.on===false||(requiresSelection&&saved?.on!==true)))return false;
   if(optCondTalent(key))return optCondTier(key)!=='off';
   if(state.bp&&state.bp.optPeak)return true;
   return combatPassive(key)||!saved||!!saved.on;}
@@ -423,7 +424,7 @@ function renderCombatAudit(){
  if(!box){box=document.createElement('details');box.id='combat-audit';box.className='fold2';box.open=true;document.getElementById('fold_cond').append(box);}
  const open=box.open;const list=combatInPlay();
  const rows=list.map(x=>{if(x.prototype)return combatAugmentAuditHtml(x);const t=TALENT_BY_KEY[x.key],e=gtalEntry(x.key),lim=combatLimit(x.key),supported=!!e&&(arr(e.rows).length||e.cycle)&&!combatBlocked(x.key)&&combatSupport(x.key).status!=='missing_parameter';
- const control=supported&&!combatPassive(x.key)?`<label><input type="checkbox" data-combat-key="${esc(x.key)}" ${combatEnabled(x.key)?'checked':''}>${esc(L('条件满足','Condition met'))}</label>`:'';
+ const control=supported&&!combatPassive(x.key)?`<label><input type="checkbox" data-combat-key="${esc(x.key)}" ${combatEnabled(x.key)?'checked':''}>${esc(e.conditionLabel?L(...e.conditionLabel):L('条件满足','Condition met'))}</label>`:'';
  /* 折算档（off / half / full）：条件型天赋在引擎里默认按「半程覆盖率」折算，
     面板原来只显示「层数 10/10」，用户看到满层却没拿到满值（2026-11-03 站长：BUFF 叠满该有几千万）。
     这里把档位和实际系数一起摆出来；改的是 `state.bp.condTier`，公式层零改动。
@@ -432,7 +433,7 @@ function renderCombatAudit(){
     所以不给它们这个控件 —— 放了也点不动数，等于假控件（2026-11-03 实测：把完美震荡切到「满值」，
     系数从 ×0.6 变 ×1，单发一格没动，因为它的值来自 band 而不是 factor）。 */
  const covInTier=typeof TAL_TIER_FAMILIES!=='undefined'&&TAL_TIER_FAMILIES.some(f=>String(x.key).indexOf(f.family)===0);
- const covCtl=(!covInTier&&supported&&typeof optCondTalent==='function'&&optCondTalent(x.key)&&!(typeof combatParent==='function'&&combatParent(x.key)))
+ const covCtl=(!covInTier&&supported&&!e.conditionLabel&&typeof optCondTalent==='function'&&optCondTalent(x.key)&&!(typeof combatParent==='function'&&combatParent(x.key)))
   ?`<label>${esc(L('折算','Coverage'))}<select data-combat-cov="${esc(x.key)}">`+
     [['off',L('不计入','Off')],['half',L('半程','Half')],['full',L('满值','Full')]].map(([v,zh])=>`<option value="${v}"${optCondTier(x.key)===v?' selected':''}>${esc(zh)}</option>`).join('')
     +`</select><span>×${Math.round(optCondFactor(x.key)*100)/100}</span></label>`
@@ -456,7 +457,19 @@ document.addEventListener('change',e=>{
  if(t.dataset.combatKey)v.on=t.checked;else if(t.dataset.combatAmount)v.amount=Math.max(0,Math.min(gtalEntry(key)?.input?.max||0,+t.value||0));else v.stacks=Math.min(combatLimit(key)||0,Math.max(0,Math.floor(+t.value||0)));
  state.bp.effects[key]=v;state.bp.combatPreset='custom';state.opt.res=null;renderAll();
 });
-document.addEventListener('click',e=>{const p=e.target.closest('[data-combat-preset]');if(p){combatPreset(p.dataset.combatPreset);return;}if(e.target.closest('[data-combat-open]')){const box=document.getElementById('combat-audit');box.open=true;box.scrollIntoView({block:'nearest'});}});
+document.addEventListener('click',e=>{
+ const preset=e.target.closest('[data-combat-preset]');
+ if(preset){combatPreset(preset.dataset.combatPreset);return;}
+ if(!e.target.closest('[data-combat-open]'))return;
+ const box=document.getElementById('combat-audit');
+ if(!box)return;
+ const conditions=document.getElementById('fold_cond');
+ conditions.open=true;
+ if(!box.getClientRects().length)document.getElementById('build-condition-open')?.click();
+ box.open=true;
+ box.scrollIntoView({block:'nearest'});
+ box.querySelector('summary')?.focus({preventScroll:true});
+});
 
 function combatWeaponAllowed(w,slot){return !!w&&arr(DB.combat_audit?.weapons?.[w.mitem]?.slots).includes(slot);}
 function combatCycle(key){
