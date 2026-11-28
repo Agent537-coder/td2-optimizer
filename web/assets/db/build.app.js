@@ -334,6 +334,7 @@ function recalc(){
     $('#r_build').innerHTML=gcount?`<b>${gcount}/6 ${esc(L('装备','gear'))}</b> · ${esc(L('选择武器后计算枪械输出','Select a weapon to calculate firearm output'))}`:`<span class="spin"></span> ${esc(L('装备一把武器即可查看伤害','Equip a weapon to see its damage'))}`;
     ['dps','dpm','sdps'].concat(RCELLS.concat(STATCELLS).map(c=>c[0])).forEach(k=>{const el=$('#v_'+k);if(el)el.textContent='—';});
     $('#r_warn').innerHTML='';$('#r_hits').innerHTML='';renderCharts(null);renderAgentPanel(gathered);
+    renderCombatAudit();
     return;
   }
   const w=arr(DB.weapons)[wi];
@@ -375,13 +376,7 @@ function recalc(){
     let t=null;try{t=enemyTarget();}catch(e){t=null;}
     tgt.textContent=t?L('目标血量 '+fmtDash(t.hp)+' · 装甲 '+fmtDash(t.armor),'Target health '+fmtDash(t.hp)+' · armor '+fmtDash(t.armor)):'';
   }
-  /* ⚠️ 这里**只许放结果**（用户第 103 轮：「配装器不要显示那 4 个自注」）——
-     原先这里有 4 条 `wnote` 自注：「已计入官方加成：…」「技能（Q/E）当前为展示/占位…」
-     「天赋数值未录入（未计入…）/ 引擎按未知属性忽略：…」「装备/武器自身固定词条：按官方 L40 满值计入 N 条…」。
-     它们都是**解释我们怎么做的 / 免责**，属于 UI 硬规则① 明令不许出现在界面上的东西，已全部删除。
-     口径与算法说明只写在 `docs/*.md`。`#r_warn` 现在只承担两种**结果性**提示：
-     计算异常（上一行）与武器数据缺失（上面那行），其余情况一律清空。 */
-  $('#r_warn').innerHTML='';
+  renderCombatAudit();
 }
 /* ── 特工面板：这一套**正在生效**的加成（套装档位 / 件天赋 / 武器天赋），全部现算 ──
    只列「生效了什么、给多少」，不解释怎么算（UI 硬规则①）；专精 / 专长 / 手表 / 精通已经在
@@ -581,7 +576,7 @@ function renderAll(){
   const bw=$('#bp_watch');if(bw)bw.checked=!!state.bp.watch;
   const bp=$('#bp_pvp');if(bp)bp.checked=!!state.bp.pvp;
   renderPvpNote();
-  fillGridLabels();recalc();renderCombatAudit();
+  fillGridLabels();recalc();
   if(state.dlg)renderDlg();else closeDlg();
   refocusBack();                                // 刚关掉弹窗 ⇒ 焦点回到那一格（键盘选件的下一跳才不会掉）
   restoreFocus();                               // 其余一切重渲：把焦点放回用户刚才那颗控件上
@@ -896,7 +891,7 @@ document.addEventListener('change',e=>{
   /* 原型升级（非奇特 ×1.5 档）：开了要**连装备卡上的词条数字一起重画**（卡片上印的是放大后的值） */
   if(el&&el.id==='bp_proto'){state.bp.prototype=!!el.checked;recalc();renderGear();renderWeapons();}
   /* PvP 模式：换的是**天赋数值** ⇒ 结果、天赋选择器（描述里的数字跟着变）、说明行都要重画 */
-  if(el&&el.id==='bp_pvp'){state.bp.pvp=!!el.checked;renderPvpNote();if(state.dlg&&state.dlg.kind==='t')renderDlg();recalc();}
+  if(el&&el.id==='bp_pvp'){state.bp.pvp=!!el.checked;state.opt.res=null;renderAll();}
 });
 /* setLang / setTheme 见 /assets/base.js（本页切换语言后的重渲染已由 onLangChange(renderAll) 注册） */
 /* 官方装备库归一化：
