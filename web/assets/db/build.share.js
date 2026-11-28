@@ -40,15 +40,12 @@ function buildSharePreview(){
   const spec=BP_SPEC_LIST.find(x=>x.id===state.bp.spec);
   return {weapons,gear,skills,context:{mode:state.bp.pvp?'PvP':'PvE',prototype:!!state.bp.prototype,specialization:spec?names(spec):null}};
 }
-function buildShareDocument({includeWorkspace=false}={}){
+// Link payloads need only selections and conditions. The account and the
+// existing short-link service can include the separately rendered preview.
+function buildShareDocument({includeWorkspace=false,includePreview=false}={}){
   const saved=JSON.parse(JSON.stringify(snapshot()));
   if(!includeWorkspace){delete saved.opt;delete saved.folds;}
-  /* ⚠️ 不再把 `preview` 塞进链接（2026-11-03）：那是一份**纯派生**的展示快照
-     （名字 / 英文名 / 图标路径 / 排版好的词条文字 / 稀有度），接收端在 `renderSharedPreview()`
-     里本来就用 `buildSharePreview()` 现算，**没有任何地方读回 `doc.preview`**。
-     实测同一套配装：带 preview 的 JSON 3857 字符 → LZ 压完 2804；去掉后 1463 → 1105，
-     链接直接短掉 61%。旧链接里多出来的 `preview` 键会被忽略，向后兼容。 */
-  return {v:1,build:saved,items:{
+  const doc={v:1,build:saved,items:{
     weapons:state.wslots.map(i=>buildShareIdentity(DB.weapons[i])),
     gear:state.slots.map(i=>buildShareIdentity(DB.gear[i])),
     talents:state.talents.map(i=>TALENTS[i]?.key||null),
@@ -56,12 +53,29 @@ function buildShareDocument({includeWorkspace=false}={}){
     wmods:[0,1,2].map(i=>{const bag=arr(state.wmods)[i];return (bag&&typeof bag==='object')?Object.fromEntries(Object.keys(bag).map(code=>[code,buildShareWmodKey(bag[code])])):null;}),
     skills:state.skill.map(i=>SKILLS[i]?.zh||null)
   }};
+  if(includePreview)doc.preview=buildSharePreview();
+  return doc;
 }
-async function buildShareUrl(){
+async function buildShareStore(doc){
+  const page=await fetch('/forum/',{credentials:'same-origin',cache:'no-store'});
+  if(!page.ok)throw new Error('Share service unavailable');
+  const html=await page.text(),csrf=/"csrfToken":"([^"]+)"/.exec(html)?.[1];
+  if(!csrf)throw new Error('Share service unavailable');
+  const response=await fetch('/forum/api/build-shares',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},body:JSON.stringify({document:doc})});
+  if(!response.ok)throw new Error('Share service unavailable');
+  const id=(await response.json()).data?.id;
+  if(!/^[a-f0-9]{32}$/.test(id||''))throw new Error('Invalid share id');
+  return id;
+}
+async function buildShareUrl(kind){
+  try{
+    const id=await buildShareStore(buildShareDocument({includePreview:true}));
+    return {url:location.origin+'/build/?s='+id,token:id,short:true};
+  }catch(_){/* The existing self-contained link still works when the share service is unavailable. */}
   const lz=await buildShareLibrary('lz-string-1.5.0.min.js','LZString');
-  const packed=lz.compressToEncodedURIComponent(JSON.stringify(buildShareDocument()));
+  const packed=lz.compressToEncodedURIComponent(JSON.stringify(buildShareDocument({includePreview:kind==='forum'})));
   if(packed.length>6000)throw new Error(L('配装附加词条太多，请使用配装文件分享。','Too many custom attributes; share the build file instead.'));
-  return location.origin+'/build/?'+new URLSearchParams({loadout:packed});
+  return {url:location.origin+'/build/?'+new URLSearchParams({loadout:packed}),token:packed,short:false};
 }
 /* 武器配件按锚点重定位（照上面 `mods` 那一路同一做法：锚点为准，下标只作兼容退路）。
    新旧形状的区分只看一个键：`items.wmods` 是不是长度 3 的数组。
@@ -112,12 +126,24 @@ function buildShareRemap(doc,{allowEmpty=false}={}){
   return {raw,missing:missing+wmod.missing,moved:wmod.moved};
 }
 async function buildShareRestoreFromUrl(){
-  const packed=new URLSearchParams(location.search).get('loadout');if(!packed)return;
+  const params=new URLSearchParams(location.search),packed=params.get('loadout');
+  const id=params.get('s')||(/^[a-f0-9]{32}$/.test(packed||'')?packed:null);
+  if(!packed&&!id)return;
   let box=document.createElement('section');box.className='build-shared-preview';box.id='build-shared-preview';
   document.querySelector('main').prepend(box);
   try{
-    if(packed.length>6000)throw new Error('Too large');
-    const lz=await buildShareLibrary('lz-string-1.5.0.min.js','LZString'),text=lz.decompressFromEncodedURIComponent(packed);
+    let text;
+    if(id){
+      if(!/^[a-f0-9]{32}$/.test(id))throw new Error('Invalid id');
+      const response=await fetch('/forum/api/build-shares?'+new URLSearchParams({id}),{credentials:'same-origin',cache:'no-store'});
+      if(!response.ok)throw new Error('Share unavailable');
+      const body=await response.text();if(body.length>70000)throw new Error('Too large');
+      text=JSON.stringify(JSON.parse(body).data);
+    }else{
+      if(packed.length>6000)throw new Error('Too large');
+      const lz=await buildShareLibrary('lz-string-1.5.0.min.js','LZString');
+      text=lz.decompressFromEncodedURIComponent(packed);
+    }
     if(!text||text.length>65536)throw new Error('Invalid payload');
     const doc=JSON.parse(text,(k,v)=>{if(k==='__proto__'||k==='constructor'||(k==='prototype'&&typeof v!=='boolean'))throw new Error('Invalid key');return v;});
     const {raw,missing,moved}=buildShareRemap(doc);
@@ -297,14 +323,13 @@ async function buildShareAction(kind){
       const png=await buildSharePng(),a=document.createElement('a');a.href=png;a.download='agenthub-build.png';a.click();
       buildShareNotice(calcName?L('配装图片已导出（按 '+calcName+' 计算）。','Build image exported (calculated with '+calcName+').'):L('配装图片已导出。','Build image exported.'));
     }else{
-      const url=await buildShareUrl();
+      const share=await buildShareUrl(kind),url=share.url;
       if(kind==='link'){
-        try{await navigator.clipboard.writeText(url);buildShareNotice(L('配装链接已复制。','Build link copied.'));}
+        try{await navigator.clipboard.writeText(url);buildShareNotice(share.short?L('配装短链接已复制。','Short build link copied.'):L('短链接暂不可用，已复制完整配装链接。','Short links are unavailable; the full build link was copied.'));}
         catch(e){const field=document.createElement('textarea');field.value=url;field.setAttribute('aria-label',L('配装分享链接','Build share link'));document.getElementById('build-share-status').replaceChildren(field);field.select();}
       }else{
         const selected=state.wslots.map(i=>DB.weapons[i]).concat(state.slots.map(i=>DB.gear[i])).filter(Boolean),name=nmTxt(selected[0]);
-        const packed=new URL(url).searchParams.get('loadout');
-        const content=L('分享我的配装，欢迎讨论搭配和使用条件。','Sharing my build; feedback on gear and usage conditions is welcome.')+'\n\n[AHBUILD='+packed+']'+L('打开完整配装','Open full build')+'[/AHBUILD]';
+        const content=L('分享我的配装，欢迎讨论搭配和使用条件。','Sharing my build; feedback on gear and usage conditions is welcome.')+'\n\n[AHBUILD='+share.token+']'+L('打开完整配装','Open full build')+'[/AHBUILD]';
         const pending={v:1,title:(name+' · '+L('配装分享','Build discussion')).slice(0,80),content,createdAt:Date.now()};
         try{localStorage.setItem(BUILD_DRAFT_KEY,JSON.stringify(pending));}
         catch(e){delete pending.image;localStorage.setItem(BUILD_DRAFT_KEY,JSON.stringify(pending));}
