@@ -210,6 +210,7 @@ body[data-hub-page=build] #ggrid .gcard .gc-mid img.ic{width:83px!important;heig
 /* gc-wm 已移到卡片绝对定位层，此处不再限定小尺寸 */
 .combat-effect{padding:9px 0;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:5px 8px;font-size:12px}
 .combat-effect>b,.combat-effect>span,.combat-effect>details{width:100%;overflow-wrap:anywhere}
+.combat-effect>b{font-weight:600}
 .combat-effect>span{color:var(--mut)}.combat-effect label{display:flex;gap:6px;align-items:center}.combat-effect input[type=number]{width:62px}.combat-effect p{white-space:pre-line}.combat-presets{display:flex;gap:6px;flex-wrap:wrap;padding-top:8px}.combat-presets button{font:inherit;font-size:12px;min-height:32px}.combat-effect summary{cursor:var(--cur-hover)}
 body[data-hub-page=build] .chart svg .grid{stroke:var(--line);opacity:.85}body[data-hub-page=build] .chart svg .tick{fill:var(--fg);font-size:11px}body[data-hub-page=build] .chart svg .ln{stroke-width:2.5}
 
@@ -304,8 +305,7 @@ body[data-hub-page=build] .gtile .gn{white-space:normal;line-height:1.45;overflo
  body[data-hub-page=build] #dlg :is(.skill-var,.sTile){min-height:44px;font-size:14px}
  body[data-hub-page=build] #skstrip{grid-template-columns:minmax(0,1fr);gap:10px}
  body[data-hub-page=build] .scard{min-height:68px;gap:12px;padding:10px;box-sizing:border-box}
- body[data-hub-page=build] .scard .scnm{font-size:15px;white-space:normal;overflow-wrap:anywhere}
- body[data-hub-page=build] .scard .scnm small{font-size:13px}
+ body[data-hub-page=build] .scard .scnm{white-space:normal;overflow-wrap:anywhere}
  body[data-hub-page=build] .scard .scx{position:static;flex:none;min-width:44px;min-height:44px;margin-left:auto;font-size:13px}
  body[data-hub-page=build] #ggrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:stretch}
  body[data-hub-page=build] #ggrid .gcard{grid-row:auto;grid-template-columns:minmax(0,1fr);grid-template-areas:'head' 'art' 'title' 'brand' 'attrs' 'footer';grid-template-rows:34px 78px auto auto 1fr auto;margin-bottom:0;padding:0 7px 8px;gap:0}

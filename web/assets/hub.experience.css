@@ -95,8 +95,8 @@ body[data-hub-page=build] #dlg :is(button,.chip,[role=button]){font-family:var(-
 body:is([data-hub-page=steam],[data-hub-page=bug]) #list{max-width:1100px;margin-inline:auto}
 body:is([data-hub-page=steam],[data-hub-page=bug]) .row .orig{display:none}
 body:is([data-hub-page=steam],[data-hub-page=bug]) .row.open .orig{display:block;font-size:13px;color:var(--hub-muted);margin-block:8px}
-body:is([data-hub-page=steam],[data-hub-page=bug]) .ttl{font:500 16px/1.6 system-ui,"Microsoft YaHei",sans-serif;cursor:var(--cur-hover);text-transform:none}
-body:is([data-hub-page=steam],[data-hub-page=bug]) .meta{font:12px/1.8 system-ui,sans-serif;text-transform:none}
+body:is([data-hub-page=steam],[data-hub-page=bug]) .ttl{font:500 16px/1.6 var(--hub-ui);cursor:var(--cur-hover);text-transform:none}
+body:is([data-hub-page=steam],[data-hub-page=bug]) .meta{font:12px/1.8 var(--hub-ui);text-transform:none}
 body:is([data-hub-page=steam],[data-hub-page=bug]) .row{padding-block:16px}
 body:is([data-hub-page=steam],[data-hub-page=bug]) .row .detail{max-width:78ch;line-height:1.8;font-family:var(--ff-body)}
 body[data-hub-page=bug] .row:not(.open) .meta .m{display:none}
@@ -190,10 +190,24 @@ body[data-hub-page=admin] #la-save{background:var(--accent,#ed7929);color:#10111
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*:before,*:after{transition:none!important;animation:none!important}}
 
-.hub-db-categories{display:none}.hub-clue summary{font:13px system-ui;color:var(--hub-muted);cursor:var(--cur-hover);padding:9px 0;min-height:36px}.hub-clue{margin-top:5px}
+.hub-db-categories{display:none}.hub-clue summary{font:13px var(--hub-ui);color:var(--hub-muted);cursor:var(--cur-hover);padding:9px 0;min-height:36px}.hub-clue{margin-top:5px}
 @media (max-width:700px){}
 /* Round two: shared reading rhythm. Identity colors remain in base.css. */
 :root{--hub-ui:'Noto Sans SC',system-ui,sans-serif;--hub-muted:var(--mut);--hub-panel:var(--panel);--hub-line:var(--line);--hub-text:var(--fg);--hub-bg:var(--bg);color-scheme:dark}
+:root{
+  --hub-page-title-size:26px;
+  --hub-page-title-weight:700;
+  --hub-section-title-size:18px;
+  --hub-section-title-weight:600;
+  --hub-item-name-size:14px;
+  --hub-item-name-weight:600;
+  --hub-detail-size:12px;
+  --hub-detail-weight:500;
+  --hub-caption-size:11px;
+}
+@media(max-width:760px){
+  :root{--hub-page-title-size:22px;--hub-section-title-size:17px}
+}
 :root[data-theme=light]{--hub-muted:var(--mut);--hub-panel:var(--panel);--hub-line:var(--line);--hub-text:var(--fg);--hub-bg:var(--bg);color-scheme:light}
 body[data-hub-page]{font-family:var(--hub-ui);font-size:14px}
 body[data-hub-page] :is(button,input,select,textarea,.chip,.badge,.tag,.meta,.date,.statlbl,.snapshot,.foot,.fglbl,.sec-lbl,.sub-lbl,.rlbl){font-family:var(--hub-ui)!important;letter-spacing:normal;text-transform:none;text-shadow:none}
@@ -208,7 +222,21 @@ body[data-hub-page] button:not(:disabled):active{filter:brightness(.92)}
 body[data-hub-page]>header{border-bottom:1px solid var(--line);box-shadow:none}
 body[data-hub-page]>header:after{display:none}
 body[data-hub-page]>header .hd{padding:22px 24px 16px;gap:14px;align-items:center}
-body[data-hub-page]>header h1{font-size:23px;line-height:1.35;font-weight:700;letter-spacing:0}
+html body[data-hub-page]>header .hd h1,
+html body.db-swiss[data-hub-page=db]>header .hd h1,
+html body.season-refined[data-hub-page]>header :is(.hd,.se-head) h1,
+html body[data-hub-page] :is(.sets-head,.vendor-paused) h1{
+  font:var(--hub-page-title-weight) var(--hub-page-title-size)/1.35 var(--hub-ui);
+  letter-spacing:normal;
+}
+html body[data-hub-page=today] .home-panel :is(.section-head,.home-loot-heading) h2,
+html body[data-hub-page=loot] .section-head h2,
+html body[data-hub-page=legendary] .legendary-main h2,
+html body.season-refined[data-hub-page] .se-bar h2,
+body[data-hub-page=build] :is(#h_res,#h_opt){
+  font:var(--hub-section-title-weight) var(--hub-section-title-size)/1.4 var(--hub-ui);
+  letter-spacing:normal;
+}
 body[data-hub-page]>header .head-sub{font:14px/1.6 var(--hub-ui);margin:6px 0 0;max-width:65ch}
 body[data-hub-page]>header .actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 body[data-hub-page] :is(#lang,#theme){font:13px/1.4 var(--hub-ui)!important;min-width:52px;min-height:40px;padding:8px;color:var(--mut)}

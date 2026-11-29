@@ -1309,7 +1309,7 @@ function renderDlgList(){
       const spec=m.required_specialization;
       const description=L(m.desc_zh||m.desc_en||'',m.desc_en||m.desc_zh||'');
       return `<div class="sTile mTile${cur===i?' on':''}" data-act="pickwm" data-row="${row}" tabindex="0" role="button" aria-pressed="${cur===i?'true':'false'}">${mic}`
-        +`<div style="min-width:0"><div class="wname" style="font-size:11.5px">${esc(buildModLabel(m))}</div>`
+        +`<div style="min-width:0"><div class="wname">${esc(buildModLabel(m))}</div>`
         +`<span class="wmod-a${attrs.length?'':' dim'}">${esc(av||L('无数值加成','No stat bonus'))}</span>`
         +`${spec?`<div class="mdesc">${esc(L(spec.zh+'专长','Requires '+spec.en))}</div>`:''}`
         +`${description?`<div class="mdesc">${esc(description)}</div>`:''}</div></div>`;
@@ -1320,7 +1320,7 @@ function renderDlgList(){
     const cur=state.gmods[d.slot];
     const ms=(GMODS||[]).map((m,i)=>[m,i]).filter(([m])=>!q||((buildModLabel(m))+' '+(m.en||'')+' '+(m.desc_zh||'')).toLowerCase().includes(q));
     DLG_ROWS=ms;
-    box.innerHTML=`<div class="dlg-grid mgrid">`+ms.map(([m,i],row)=>`<div class="sTile mTile${cur===i?' on':''}" data-act="pickm" data-row="${row}" tabindex="0" role="button" aria-pressed="${cur===i?'true':'false'}" title="${esc(modTitle(m))}">${modGlyph(m,'mdot mglyph '+modColor(m))}<div style="min-width:0"><div class="wname" style="font-size:11.5px">${esc(buildModLabel(m))}</div><b>+${fmtN(modVal(m))}${esc(m.unit||'')}</b>${m.max!=null?`<span class="walt">${esc(L('满值','Max'))} ${fmtN(m.max)}${esc(m.unit||'')}</span>`:''}${m.desc_zh?`<div class="mdesc">${esc(m.desc_zh)}</div>`:''}${m.threshold?`<div class="mdesc">${esc(L('面板上限','Panel cap'))}: ${esc(m.threshold)}</div>`:''}</div></div>`).join('')+`</div>`;
+    box.innerHTML=`<div class="dlg-grid mgrid">`+ms.map(([m,i],row)=>`<div class="sTile mTile${cur===i?' on':''}" data-act="pickm" data-row="${row}" tabindex="0" role="button" aria-pressed="${cur===i?'true':'false'}" title="${esc(modTitle(m))}">${modGlyph(m,'mdot mglyph '+modColor(m))}<div style="min-width:0"><div class="wname">${esc(buildModLabel(m))}</div><b>+${fmtN(modVal(m))}${esc(m.unit||'')}</b>${m.max!=null?`<span class="walt">${esc(L('满值','Max'))} ${fmtN(m.max)}${esc(m.unit||'')}</span>`:''}${m.desc_zh?`<div class="mdesc">${esc(m.desc_zh)}</div>`:''}${m.threshold?`<div class="mdesc">${esc(L('面板上限','Panel cap'))}: ${esc(m.threshold)}</div>`:''}</div></div>`).join('')+`</div>`;
   }else if(d.kind==='gt'){
     /* 装备天赋（背包 / 胸甲）：池与值全在 `build.gtal.js`（对照复刻 BuildTool 的 `AppData.TalentData[Num-2]`）。
        ⚠️ 每一行用 `combatStatusText` / `combatGearRows` 标当前有没有喂进枪械结果。选中不会自动满层。

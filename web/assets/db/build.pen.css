@@ -3,7 +3,7 @@ body[data-hub-page=build] main{max-width:1440px;padding:24px 96px 60px;grid-temp
 body[data-hub-page=build] main:has(> #build-inspect,> #build-shared-preview,> #build-share-status:not(:empty)){grid-template-rows:auto auto auto auto}
 body[data-hub-page=build] #build-toolbar{grid-column:1;grid-row:-4;padding:0;background:none;border:0;box-shadow:none;position:relative}
 #build-toolbar .hd{display:flex;align-items:center;gap:12px;min-height:44px;padding:0}
-#build-toolbar h1{flex:1;min-width:0;margin:0;font:600 26px/1.35 var(--ff-body)}
+#build-toolbar h1{flex:1;min-width:0;margin:0;font:var(--hub-page-title-weight,700) var(--hub-page-title-size,26px)/1.35 var(--ff-body)}
 #build-toolbar::after,.build-editor-head::after{display:none}
 #build-toolbar .actions{display:flex;align-items:center;gap:12px;margin:0}
 #build-toolbar :is(button,summary){display:flex;align-items:center;justify-content:center;gap:8px;min-width:44px;min-height:44px;border:0;background:transparent;padding:8px 12px;font:500 14px/1.4 var(--ff-body);border-radius:8px;color:var(--fg);box-sizing:border-box}
@@ -25,6 +25,7 @@ html body[data-hub-page=build] #build-quick .build-quick-control select{flex:1;w
 body[data-hub-page=build] #build-quick #build-spec-menu>summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:0;box-sizing:border-box;list-style:none}
 #build-spec-menu>summary::-webkit-details-marker{display:none}
 #build-spec-menu summary b,#build-condition-open b{font-weight:500;min-width:0;flex:1;overflow-wrap:anywhere}
+body[data-hub-page=build] #build-quick :is(b,strong){font-weight:500}
 /* 「战斗条件」那颗是 `<button>`（不是包 select 的 label）：上面第 21 行那条 `padding:0` 的特异性压过第 23 行，
    结果文字贴左边缘、箭头贴右边缘（实测 scrollWidth 205 > clientWidth 203）⇒ 看着像箭头"出去了"。 */
 body[data-hub-page=build] #build-quick>button.build-quick-control{padding:0 12px}
@@ -54,7 +55,7 @@ body[data-hub-page=build] #build-rail .build-summary .result-scope{padding:8px 0
 body[data-hub-page=build] #col-desk{grid-column:1;grid-row:-2;gap:16px;display:flex!important;flex-direction:column!important}
 body[data-hub-page=build] .loadout-weapons>.sec-lbl{display:none}
 body[data-hub-page=build] #col-desk>.loadout-weapons{margin:0;padding:0!important}
-body[data-hub-page=build] .sec-lbl{margin:0 0 8px;font:600 16px/1.4 var(--ff-body);color:var(--fg);border:0}
+body[data-hub-page=build] .sec-lbl{margin:0 0 8px;color:var(--fg);border:0}
 body[data-hub-page=build] .sec-lbl::after{display:none}
 /* 武器卡与装备卡同款：左侧 3px 主题色色带（`.build-gear-card` 同一写法），底纹渐变由 build.css `.wcard::before` 提供 */
 body[data-hub-page=build] .wcard{position:relative;overflow:hidden;border:0;border-left:3px solid var(--rc,var(--line));border-radius:8px;background:var(--card)}
@@ -155,9 +156,8 @@ body[data-hub-page=build] #ggrid .gcard.build-gear-card .gc-ft{display:grid;grid
 /* 有原型天赋时：第一行「原型天赋 + 选择插件」，第二行天赋占满整行；
    没有原型天赋时天赋仍在第一行。池空时天赋格渲不可见占位（.tal-reserve）保住行轨道对齐。 */
 body[data-hub-page=build] #ggrid .gcard.build-gear-card .gc-ft .build-gear-prototype{grid-column:1;grid-row:1;justify-self:start;min-height:28px;padding:0;gap:6px}
-body[data-hub-page=build] .wcard.filled .wax-row b{font-weight:600}
-/* 长词条名不换行：标签省略，数值固定在最右，行高不被撑开。 */
-body[data-hub-page=build] .wcard.filled .wax-row>span{min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 长词条随可用宽度换行，数值固定在最右。 */
+body[data-hub-page=build] .wcard.filled .wax-row>span{min-width:0;flex:1;white-space:normal;overflow-wrap:anywhere}
 /* 天赋行优先保名称：开启原型后天赋行只剩半行宽，收缩优先级必须反过来 ——
    名称 flex-shrink:0 永不截断，长状态文字（「数值部分已计入」等）先省略，完整口径在 title 里。 */
 body[data-hub-page=build] .wcard.filled .wc-talrow{flex-wrap:nowrap}
@@ -174,9 +174,8 @@ body[data-hub-page=build] .wcard.filled .wax-row>b{flex:none;white-space:nowrap}
 body[data-hub-page=build] .wcard.filled .wax-row .wax-choice{min-width:0}
 body[data-hub-page=build] .wcard.filled .wax-row .wax-choice>span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body[data-hub-page=build] .wcard.filled .wax-row .wax-choice>b{flex:none;white-space:nowrap}
-body[data-hub-page=build] .build-gear-attr>span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body[data-hub-page=build] .build-gear-attr>span{min-width:0;white-space:normal;overflow-wrap:anywhere}
 body[data-hub-page=build] .build-gear-attr>b{flex:none;white-space:nowrap}
-body[data-hub-page=build] .build-gear-attr>b{font-weight:600}
 body[data-hub-page=build] .wcard.filled .wmod-row .wmod-a b{font-weight:600}
 body[data-hub-page=build] .wcard.filled .wmod-row .wmod-a{font-weight:600}
 body[data-hub-page=build] .wcard.filled .wmod-row .wmod-a .wmod-an{font-weight:500}
@@ -353,7 +352,7 @@ body[data-hub-page=build] #build-conditions-dialog #fold_cond>summary{display:no
  body.mobile-enabled[data-hub-page=build] main{padding:6px 16px 170px;display:block}
  #build-toolbar{border-radius:8px!important;background:var(--card)!important;padding:0 4px 0 12px!important;margin-bottom:4px}
  #build-toolbar .hd{flex-wrap:nowrap;gap:0;min-height:44px}
- #build-toolbar h1{font-size:14px;line-height:1.45;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #build-toolbar h1{font-size:var(--hub-item-name-size,14px);font-weight:var(--hub-item-name-weight,600);line-height:1.45;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  #build-toolbar .actions{gap:0;flex-wrap:nowrap;flex:none}
  #build-toolbar :is(button,summary){padding:0;width:44px;height:44px}
  #build-toolbar .build-tool-text{display:none}
@@ -387,19 +386,16 @@ body[data-hub-page=build] #build-conditions-dialog #fold_cond>summary{display:no
  body[data-hub-page=build] .wcard.filled .wc-affix{min-height:84px}
  body[data-hub-page=build] .wcard.filled .wc-effects{border:0;box-shadow:inset 0 1px var(--line)}
  body[data-hub-page=build] .wcard.filled .wc-mod{row-gap:0}
- body[data-hub-page=build] .wcard.filled .wc-effects .prototype-level-select,body[data-hub-page=build] .wcard.filled .wc-effects .prototype-augment select[data-act=waugment]{min-height:44px;height:44px;font-size:11px}
+ body[data-hub-page=build] .wcard.filled .wc-effects .prototype-level-select,body[data-hub-page=build] .wcard.filled .wc-effects .prototype-augment select[data-act=waugment]{min-height:44px;height:44px}
  body[data-hub-page=build] #ggrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
  body[data-hub-page=build] #ggrid .build-gear-card{padding:8px 7px 0;min-height:192px}
- body[data-hub-page=build] #ggrid .build-gear-card .gc-lbl{font-size:12px}
  body[data-hub-page=build] #ggrid .gcard.build-gear-card .gc-slot-icon-header{display:block;flex:none}
  body[data-hub-page=build] #ggrid .build-gear-card .gc-main{grid-template-columns:minmax(0,1fr);gap:4px;min-height:76px}
  body[data-hub-page=build] #ggrid .build-gear-card .gc-mid{display:none}
  body[data-hub-page=build] #ggrid .build-gear-card .gc-mid img.ic{width:36px!important;height:60px!important;max-height:60px!important}
- .build-gear-attr{font-size:11.5px;gap:3px;align-items:flex-start}
+ .build-gear-attr{gap:3px;align-items:flex-start}
  .build-gear-attr .axic{width:12px;height:12px;flex-basis:12px;margin-top:2px}
- .build-gear-attr>b{font-size:11.5px}
  body[data-hub-page=build] #ggrid .build-gear-card .gc-ft{gap:4px}
- .build-gear-prototype{font-size:11.5px}
  #build-item-dialog #build-item-editor{padding:20px 16px}
  .build-editor-field{grid-template-columns:76px minmax(0,1fr);gap:8px}
  /* 词条抽屉在手机上改成底部抽屉（与 Pen `WpGkT` 手机稿同形）；步骤流靠 `.mobile-build-inactive`
@@ -409,46 +405,29 @@ body[data-hub-page=build] #build-conditions-dialog #fold_cond>summary{display:no
 }
 @media(max-width:359px){
  .build-gear-attr{align-items:center;flex-wrap:wrap;row-gap:0}
- .build-gear-attr>span{flex:1;overflow-wrap:normal}
+ .build-gear-attr>span{flex:1}
 }
 
 /* 词条行左侧字形槽：没有家族色也保留同宽空槽（`.axic-empty`），让整列文字起点对齐。 */
 body[data-hub-page=build] .axic.axic-empty{display:block;width:13px;height:13px;flex:0 0 13px;background:none!important;-webkit-mask:none!important;mask:none!important}
 @media(max-width:600px){body[data-hub-page=build] .axic.axic-empty{width:12px;height:12px;flex-basis:12px}}
 
-/* ── 两张卡统一字号（2026-10-30）：正文 12 · 小注 11 · 武器名 14 · 装备名 15；手机档 11.5 / 13 / 14 ──
-   历史四层文件对同类文字各留一档（10.5~13 混排），此处按区域给全选择器一次压平；只改 font-size，行高/触控尺寸不动。 */
-body[data-hub-page=build] #wstrip .wcard.filled .wc-name{font-size:14px}
-body[data-hub-page=build] #ggrid .build-gear-card .gc-hd .gc-lbl{font-size:15px}
-/* 武器卡：抬头 / 词条行（含隐形 select）/ 天赋行 / 原型增幅 / 配件行 */
-body[data-hub-page=build] .wcard.filled :is(.wax-row,.wax-row select,.wax-row .wax-choice,.wc-talrow,.wc-talrow .wc-tal-name,.wc-effects .prototype-augment,.prototype-augment .axchoice,.wmod-row,.wmod-row :is(.wmod-k,.wmod-v,.wmod-a,.wmod-tag)){font-size:12px}
-body[data-hub-page=build] .wcard.filled .wmod-row:not(.on) .wmod-a{font-size:12px}
-/* 装备卡：摘要行 / 脚区三块 / 抽屉重排用的词条行（.axrow 在抽屉里另有 14px 口径，只压 #ggrid 内） */
-body[data-hub-page=build] #ggrid .build-gear-card :is(.build-gear-attr,.build-gear-attr>b,.build-gear-prototype,.modblk,.modblk :is(.mod-label,.mod-value),.taltx,.taltx .tal-name,.axrow,.axrow :is(.axk,.axchoice,.axvalue)){font-size:12px}
-/* 次要小字：原型等级（状态注记/「不计入」chip 已在上方直改为 11px） */
-body[data-hub-page=build] #ggrid .build-gear-card .build-gear-prototype small{font-size:11px}
-/* 空卡占位文案与正文同档 */
-body[data-hub-page=build] .wcard.empty :is(.wc-slotlbl,.wc-stats),body[data-hub-page=build] #ggrid .gcard:not(.filled) .build-gear-empty{font-size:12px}
-@media(max-width:760px){
- body[data-hub-page=build] #wstrip .wcard.filled .wc-name{font-size:13px}
- body[data-hub-page=build] #ggrid .build-gear-card .gc-hd .gc-lbl{font-size:14px}
- body[data-hub-page=build] .wcard.filled :is(.wax-row,.wax-row select,.wax-row .wax-choice,.wc-talrow,.wc-talrow .wc-tal-name,.wc-effects .prototype-augment,.prototype-augment .axchoice,.wmod-row,.wmod-row :is(.wmod-k,.wmod-v,.wmod-a,.wmod-tag)){font-size:11.5px}
- body[data-hub-page=build] .wcard.filled .wmod-row:not(.on) .wmod-a{font-size:11.5px}
- body[data-hub-page=build] #ggrid .build-gear-card :is(.build-gear-attr,.build-gear-attr>b,.build-gear-prototype,.modblk,.modblk :is(.mod-label,.mod-value),.taltx,.taltx .tal-name,.axrow,.axrow :is(.axk,.axchoice,.axvalue)){font-size:11.5px}
- body[data-hub-page=build] #ggrid .build-gear-card .build-gear-prototype small{font-size:11.5px}
- body[data-hub-page=build] .wcard.filled :is(.wc-talrow .wc-tal-state,.wmod-row.locked .wmod-v){font-size:11px}
-}
-
-/* ── 非名称文字统一加粗（2026-10-30）：卡面行一律 700；名称保留原字重（武器 600 / 装备 500），靠字号分层 ──
-   上一块里已把行高/字号/触控几何固定下来，此处只接字重。需盖掉 pen.css 内部旧 600/500 行（很多已带 `#ggrid … .gc-ft …` 的 1,5,2–1,6,1 特异度），按区域展开同样拿 #ggrid/.gc-ft 同层同序，靠文件末尾后写优势胜出。 */
+/* 两类装备卡共用名称、正文和状态字阶。数值以等宽数字及语义颜色对齐。 */
+body[data-hub-page=build] #wstrip .wcard.filled .wc-name,
+body[data-hub-page=build] #ggrid .build-gear-card .gc-hd .gc-lbl{font-size:var(--hub-item-name-size,14px);font-weight:var(--hub-item-name-weight,600);letter-spacing:normal}
 body[data-hub-page=build] #wstrip .wcard.filled .wc-affix :is(.wax-row,.wax-row>b,.wax-row select,.wax-row .wax-choice,.wax-choice>b,.wax-choice>span),
 body[data-hub-page=build] #wstrip .wcard.filled .wc-effects :is(.wc-talrow,.wc-talrow .wc-tal-lbl,.wc-talrow .wc-tal-name,.wc-talrow .wc-tal-state,.wc-talrow .wmod-tag,.prototype-augment,.prototype-augment .axchoice,.prototype-augment select,.prototype-level-select),
-body[data-hub-page=build] #wstrip .wcard.filled .wc-mod :is(.wmod-row,.wmod-row .wmod-k,.wmod-row .wmod-v,.wmod-row .wmod-a,.wmod-row .wmod-an,.wmod-row .wmod-tag,.wmod-row .wmod-a b){font-weight:700}
+body[data-hub-page=build] #wstrip .wcard.filled .wc-mod :is(.wmod-row,.wmod-row .wmod-k,.wmod-row .wmod-v,.wmod-row .wmod-a,.wmod-row .wmod-an,.wmod-row .wmod-tag,.wmod-row .wmod-a b){font-size:var(--hub-detail-size,12px);font-weight:var(--hub-detail-weight,500);letter-spacing:normal}
 body[data-hub-page=build] #ggrid .gcard.build-gear-card .gc-info :is(.build-gear-summary,.build-gear-attr,.build-gear-attr>span,.build-gear-attr>b,.build-gear-empty),
 body[data-hub-page=build] #ggrid .gcard.build-gear-card .gc-ft :is(.modblk,.modblk .mod-label,.modblk .mod-value,.taltx,.taltx .tal-name,.taltx .tal-state,.build-gear-prototype,.build-gear-prototype>span,.build-gear-prototype small),
-body[data-hub-page=build] #ggrid .gcard.build-gear-card :is(.axrow,.axrow .axk,.axrow .axchoice,.axrow .axvalue,.ax-uncount){font-weight:700}
-/* 空卡占位文案（部位名 + 「选择武器/装备」）不属于名称档，一并 700 */
-body[data-hub-page=build] #wstrip .wcard.empty :is(.wc-slotlbl,.wc-stats){font-weight:700}
+body[data-hub-page=build] #ggrid .gcard.build-gear-card :is(.axrow,.axrow .axk,.axrow .axchoice,.axrow .axvalue,.ax-uncount){font-size:var(--hub-detail-size,12px);font-weight:var(--hub-detail-weight,500);letter-spacing:normal}
+body[data-hub-page=build] #wstrip .wcard.filled .wc-effects :is(.wc-talrow .wc-tal-state,.wc-talrow .wmod-tag),
+body[data-hub-page=build] #wstrip .wcard.filled .wc-mod :is(.wmod-row.locked .wmod-v,.wmod-row .wmod-tag),
+body[data-hub-page=build] #ggrid .gcard.build-gear-card .gc-ft :is(.taltx .tal-state,.build-gear-prototype small){font-size:var(--hub-caption-size,11px);font-weight:400}
+body[data-hub-page=build] #wstrip .wcard.filled .wc-affix :is(.wax-row>b,.wax-choice>b),
+body[data-hub-page=build] #ggrid .gcard.build-gear-card :is(.build-gear-attr>b,.mod-value,.axvalue,.build-gear-prototype small){font-variant-numeric:tabular-nums}
+body[data-hub-page=build] #wstrip .wcard.empty :is(.wc-slotlbl,.wc-stats),
+body[data-hub-page=build] #ggrid .gcard:not(.filled) .build-gear-empty{font-size:var(--hub-detail-size,12px);font-weight:var(--hub-detail-weight,500)}
 
 /* ── 卡头部位图标与装备名上下居中（2026-10-30）：pen.css:129 默认 align-items:flex-start ⇒ 图标靠顶，与 15px 名行不居中 ──
    同时把 `.gc-hd` 网格行也从 start 改为 center（min-height 28px，名行 ~22px，保证内容行在头部里也居中）。 */
@@ -490,7 +469,9 @@ body[data-hub-page=build] #ggrid .gcard.build-gear-card .gc-ft .mod-reserve{grid
    第 5 轮（用户：点击留白改为 30）：在 22与 44 之间取中——`min-height` 取 30px，`:is()` 与 `!important` 打法不变（仍需压过 `mobile.css:18` 的按钮级 44px）；`.mod-reserve` 同步降到 30px 保证卡等高。 */
 @media(max-width:760px){
  body[data-hub-page=build] #ggrid .gcard.build-gear-card .gc-ft .build-gear-prototype{justify-self:stretch;width:100%;overflow:hidden;border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)!important}
- body[data-hub-page=build] #ggrid .gcard.build-gear-card .gc-ft .build-gear-prototype>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;overflow-wrap:normal}
+ body[data-hub-page=build] #ggrid .gcard.build-gear-card .gc-ft .build-gear-prototype>span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+ body[data-hub-page=build] #wstrip .wcard.filled .wc-talrow .wc-tal-name{flex:1;white-space:normal;overflow-wrap:anywhere}
+ body[data-hub-page=build] #wstrip .wcard.filled .prototype-augment .axchoice{white-space:normal;overflow-wrap:anywhere}
  body[data-hub-page=build] #ggrid .gcard.build-gear-card .gc-ft .build-gear-prototype small{margin-left:auto;flex:none}
  body[data-hub-page=build] #ggrid .gcard.build-gear-card .gc-ft .modblk{padding-left:0;gap:6px}
  body[data-hub-page=build] #ggrid .gcard.build-gear-card .gc-ft .modblk .mglyph{width:16px;height:16px;flex:0 0 16px}
@@ -553,7 +534,7 @@ body[data-hub-page=build] .wc-calc{
  position:relative;z-index:1;flex:none;min-width:44px;min-height:44px;padding:0;box-sizing:border-box;border:0;
  border-radius:4px;background:transparent;color:var(--fg);font:600 12px/1.35 var(--ff-body);white-space:nowrap;cursor:var(--cur-hover);touch-action:manipulation
 }
-body[data-hub-page=build] .wc-calc>span{display:inline-block;padding:3px 5px;border:1px solid var(--line);border-radius:4px}
+body[data-hub-page=build] .wc-calc>span{display:inline-block;padding:3px 5px;border:1px solid var(--line);border-radius:4px;font:600 var(--hub-detail-size,12px)/1.35 var(--ff-body)}
 body[data-hub-page=build] .wc-calc[aria-current=true]{cursor:default}
 body[data-hub-page=build] .wc-calc[aria-current=true]>span{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
 body[data-hub-page=build] .wcard.filled :is(.wc-calc,.wc-name):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
