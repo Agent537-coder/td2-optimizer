@@ -258,7 +258,7 @@ const IMGV='?v=374';
 /* 图标路径可能带目录（`skill/skills_menu_hive.png` / `gearmod/g_mod_*.png` / `modfilter/offense.png`）——
    逐段编码，别把 `/` 编成 `%2F`（那样服务器找不到文件）。戳一律由调用处拼 `IMGV`。 */
 function imgPath(ic){return String(ic).split('/').map(encodeURIComponent).join('/');}
-function imgUrl(ic){return dbIcon('/assets/db/img/'+imgPath(ic)+IMGV);}
+function imgUrl(ic){const path=String(ic);return dbIcon('/assets/db/img/'+imgPath(path.startsWith('weaponmod/')?'fit/'+path:path)+IMGV);}
 /* ---------- 图标反色（与资料库 `db.core.js` 同一套四段式，名单在 `_meta.mono_icons`）----------
    配装器页不载 db.core.js，所以这里自带一份查表：构建期像素检测的名单（均值亮度≥200 且饱和度<0.15）
    决定哪些是「白线条图」⇒ 浅色主题下加 .mono 反色。不用文件名正则（新图标进来必然漏）。 */

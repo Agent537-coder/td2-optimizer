@@ -62,8 +62,8 @@ body[data-hub-page=build] .wcard.filled .wax-row>b{font-weight:400;font-size:12p
 body[data-hub-page=build] .wcard.filled .wax-row.random{display:block;grid-column:1/-1;padding:3px 0;border-bottom:0}
 body[data-hub-page=build] .wcard.filled .wax-row.random select{display:block;width:100%;min-width:0;max-width:100%;min-height:44px;height:auto;padding:4px 18px 4px 6px;font:12px/1.4 var(--ff-body);border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:4px}
 body[data-hub-page=build] .wcard.filled .wc-mod{grid-column:1/-1;grid-row:4;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;min-width:0;padding:8px 0 0;margin:0;border:0;border-top:1px solid var(--line)}
-body[data-hub-page=build] .wcard.filled .wmod-row{display:grid;grid-template-columns:16px minmax(0,1fr);grid-template-rows:auto auto;align-items:center;gap:2px 4px;width:100%;min-width:0;min-height:44px;padding:6px;border:1px solid var(--line);border-radius:4px;background:transparent;font:12px/1.4 var(--ff-body);text-align:left;box-sizing:border-box;touch-action:manipulation}
-body[data-hub-page=build] .wcard.filled .wmod-row .wmod-ic{grid-column:1;grid-row:1;width:16px}
+body[data-hub-page=build] .wcard.filled .wmod-row{display:grid;grid-template-columns:28px minmax(0,1fr);grid-template-rows:auto auto;align-items:center;gap:2px 4px;width:100%;min-width:0;min-height:44px;padding:6px;border:1px solid var(--line);border-radius:4px;background:transparent;font:12px/1.4 var(--ff-body);text-align:left;box-sizing:border-box;touch-action:manipulation}
+body[data-hub-page=build] .wcard.filled .wmod-row .wmod-ic{grid-column:1;grid-row:1;width:28px;height:28px}
 body[data-hub-page=build] .wcard.filled .wmod-row .wmod-k{display:block;grid-column:2;grid-row:1;color:var(--fg);font-size:12px;white-space:nowrap}
 body[data-hub-page=build] .wcard.filled .wmod-row .wmod-v,body[data-hub-page=build] .wcard.filled .wmod-row .wmod-a{grid-column:2;grid-row:2;white-space:normal;overflow-wrap:anywhere;font-size:12px;line-height:1.4;min-width:0;max-width:100%;justify-self:start;margin:0;color:var(--fg)}
 body[data-hub-page=build] .wcard.filled .wmod-row .wmod-a{grid-column:2;grid-row:2;color:var(--fg);font-size:11.5px;justify-self:start;text-align:left;font-variant-numeric:tabular-nums;white-space:normal;overflow-wrap:anywhere;letter-spacing:0}
@@ -77,9 +77,9 @@ body[data-hub-page=build] .wcard.filled .wmod-row.has-bonus .wmod-a{color:var(--
 @media(hover:hover) and (pointer:fine){body[data-hub-page=build] .wcard.filled button.wmod-row:hover{border-color:var(--accent);background:var(--accent-soft)}}
 body[data-hub-page=build] .wcard.filled button.wmod-row:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 body[data-hub-page=build] .wcard.filled .wmod-row:not(.on) .wmod-a:empty{display:none}
-body[data-hub-page=build] .wcard.filled .wmod-row.locked{grid-template-columns:16px minmax(0,1fr)}
+body[data-hub-page=build] .wcard.filled .wmod-row.locked{grid-template-columns:28px minmax(0,1fr)}
 body[data-hub-page=build] .wcard.filled .wmod-row.locked .wmod-tag{display:none}
-@media(max-width:600px){html[lang=en] body[data-hub-page=build] .wcard.filled .wmod-row{grid-template-columns:16px minmax(0,1fr)}html[lang=en] body[data-hub-page=build] .wcard.filled .wmod-k{white-space:normal;overflow-wrap:anywhere}html[lang=en] body[data-hub-page=build] .wcard.filled .wmod-a{grid-column:2;white-space:normal;overflow-wrap:anywhere}}
+@media(max-width:600px){html[lang=en] body[data-hub-page=build] .wcard.filled .wmod-k{white-space:normal;overflow-wrap:anywhere}html[lang=en] body[data-hub-page=build] .wcard.filled .wmod-a{grid-column:2;white-space:normal;overflow-wrap:anywhere}}
 body[data-hub-page=build] .wcard.empty{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:32px minmax(64px,1fr) 36px;align-items:stretch;justify-content:stretch;padding:4px 12px 10px;gap:4px;min-height:156px;border:1px solid var(--line);border-top:3px solid var(--line);background:var(--card);cursor:var(--cur-hover);transition:border-color .16s ease,background-color .16s ease}
 body[data-hub-page=build] .wcard.empty:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 4%,var(--card))}
 body[data-hub-page=build] .wcard.empty:focus-visible{outline:2px solid var(--accent);outline-offset:3px}

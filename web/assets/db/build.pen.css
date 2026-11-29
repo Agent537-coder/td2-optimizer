@@ -108,7 +108,7 @@ html[data-theme=dark] body[data-hub-page=build] .wc-slot-badge.dark{display:bloc
  body[data-hub-page=build] .wcard.filled .wc-mid img.ic{height:52px!important;max-height:52px!important;width:auto!important}
  body[data-hub-page=build] .wcard.filled .wc-affix{grid-area:2/2/3/4;align-self:start;padding-top:0}
  body[data-hub-page=build] .wcard.filled .wc-effects{grid-area:3/1/4/-1}
- /* 宽屏三区块「图标→文本」推进量对齐配件格基准 `padding-left:6 + 图标轨 16 + gap:6 = 28px`（窄屏 24px 口径见末尾 narrow 块） */
+ /* 天赋保留紧凑图标，配件使用较宽的官方实物图。 */
  body[data-hub-page=build] #wstrip .wcard.filled .wc-talrow{padding-left:6px;gap:6px}
  body[data-hub-page=build] #wstrip .wcard.filled .wc-effects .prototype-augment{padding-left:6px;grid-template-columns:16px minmax(0,1fr) 30px}
  body[data-hub-page=build] #wstrip .wcard.filled .wc-effects .prototype-augment.empty{grid-template-columns:16px minmax(0,1fr);grid-template-areas:"icon choice"}
@@ -119,7 +119,7 @@ html[data-theme=dark] body[data-hub-page=build] .wc-slot-badge.dark{display:bloc
  body[data-hub-page=build] .wcard.filled .wmod-row .wmod-an{text-align:right;justify-self:end;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  body[data-hub-page=build] .wcard.filled .wmod-row .wmod-a b{justify-self:start;text-align:left}
  body[data-hub-page=build] .wcard.filled .wmod-row .wmod-k{display:none}
- body[data-hub-page=build] .wcard.filled .wmod-row .wmod-ic{width:16px;height:16px;flex:none}
+ body[data-hub-page=build] .wcard.filled .wmod-row .wmod-ic{width:28px;height:28px;flex:none}
  body[data-hub-page=build] .wcard.filled .wmod-row .wmod-a{font-size:12px;line-height:1.3;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--fg)}
  body[data-hub-page=build] .wcard.filled .wmod-row .wmod-a .wmod-an{color:var(--fg)}
  body[data-hub-page=build] .wcard.filled .wmod-row .wmod-a b{font-weight:400;color:var(--rar-off);font-variant-numeric:tabular-nums}
@@ -527,12 +527,11 @@ body[data-hub-page=build] #ggrid .build-gear-card .build-gear-attr.core+.build-g
  /* 窄屏已选/固定配件行：盖回 `pen.css:188 .wmod-row.fixed/.on .wmod-a{margin-left:auto}` 将效果推到右缘的行为
     （用户 20261030：窄屏时武器配件效果居左显示）；`#wstrip` 抬特异性到 (1,5,1) > pen:188 的 (0,5,1)。 */
  body[data-hub-page=build] #wstrip .wcard.filled .wmod-row:is(.on,.fixed) .wmod-a{margin-left:0;text-align:left;justify-self:start}
- /* 窄屏三个区块「图标→文本」推进量对齐（用户 20261030：武器天赋/原型天赋格内文本要与下方
-    武器配件文本垂直对齐）：统一为 `padding-left:4 + 图标轨 16 + gap:4 = 24px`。
+ /* 窄屏各区块统一左侧内边距，配件图独立保留 28px 宽度。
     - `.wc-talrow`：盖 `layout.css:36`（padding:4px 6px/gap:5px）与 `pen.css:81`（padding:0），原本 21px；
     - `.prototype-augment`：盖 `layout.css:54`（gap:6px，`axrow` 族给的 row-gap 2px 保留）与 `pen.css:82`
       （padding:0），原本 22px；`gap` 两值写法只改 column-gap，三列（icon/choice/level）网格轨不动；
-    - `.wmod-row`：盖 `pen.css:93` 的 `padding:4px 6px` ⇒ 四值写法 `6px 6px 6px 4px`（只把左内边距收到 4，上下 6 / 右 6 照旧），基准 26→24。
+    - `.wmod-row`：盖 `pen.css:93` 的 `padding:4px 6px` ⇒ 四值写法 `6px 6px 6px 4px`（左内边距收至 4）。
     选择器一律带 `#wstrip` ⇒ (1,4,1)（增幅那条 (1,5,1)）> 上述基础层 (0,4,1)/(0,3,1)，不需要 `!important`；锁 narrow 档，wide 不动。 */
  body[data-hub-page=build] #wstrip .wcard.filled .wc-talrow{padding-left:4px;gap:4px}
  body[data-hub-page=build] #wstrip .wcard.filled .wc-effects .prototype-augment{padding-left:4px;gap:2px 4px}

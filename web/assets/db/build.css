@@ -363,11 +363,11 @@
     padding:1px 3px;border:1px solid transparent;border-radius:3px}
   .wmod-row .wmod-v{flex:1 1 100%;order:3}
   .wmod-row .wmod-a{order:2;margin-left:auto}
-  .wmod-row .wmic{width:14px;height:14px;object-fit:contain}
+  .wmod-row .wmic{width:28px;height:28px;object-fit:contain}
   .wmod-row[data-act]{cursor:var(--cur-hover)}
   .wmod-row[data-act]:hover{border-color:var(--bone)}
   .wmod-row.on{background:var(--accent-soft)}
-  .wmod-ic{flex:0 0 auto;display:inline-flex;align-items:center}
+  .wmod-ic{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center}
   .wmod-ic img{width:12px;height:12px;flex:0 0 auto}
   .wmod-k{flex:0 0 auto;color:var(--mut)}
   .wmod-v{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--fg)}
@@ -387,6 +387,7 @@
   .sTile img{width:40px;height:40px;object-fit:contain;border-radius:4px}
   .sTile span{font-size:11px;font-weight:700;text-align:center}
   .mTile{flex-direction:row;justify-content:flex-start;align-items:flex-start;gap:8px;padding:7px 9px}
+  .mTile>.wmic{width:40px;height:40px;flex:0 0 40px;object-fit:contain}
   .mTile .mdot{width:14px;height:14px;border-radius:2px;flex:0 0 auto;margin-top:3px}
   .mTile .mdot.red{background:var(--rar-off)}
   .mTile .mdot.blue{background:var(--rar-def)}
